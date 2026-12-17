@@ -125,7 +125,7 @@ export const MODELS_DB: VehicleModel[] = [
     seatingCapacity: 5,
     availableFuelTypes: ['Petrol', 'CNG'],
     availableTransmissions: ['Manual', 'AMT'],
-    heroImage: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/102663/baleno-exterior-right-front-three-quarter-69.png?isig=0&q=80',
+    heroImage: 'https://imgd.aeplcdn.com/1280x720/n/cw/ec/221126/baleno-2026-exterior-right-front-three-quarter-5.png?isig=0&q=80',
     gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
     active: true,
     dataStatus: 'verified'
@@ -143,7 +143,7 @@ export const MODELS_DB: VehicleModel[] = [
     seatingCapacity: 5,
     availableFuelTypes: ['Petrol', 'CNG'],
     availableTransmissions: ['Manual', 'AMT', 'Torque Converter'],
-    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/630x420/Maruti/FRONX/9916/1771931850505/front-left-side-47.jpg?imwidth=420&impolicy=resize',
+    heroImage: 'https://media.zigcdn.com/media/model/2026/Aug/color-img-1785753436-1135610254.jpg',
     gallery: ['https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80'],
     active: true,
     dataStatus: 'verified'
@@ -161,7 +161,7 @@ export const MODELS_DB: VehicleModel[] = [
     seatingCapacity: 5,
     availableFuelTypes: ['Petrol', 'CNG'],
     availableTransmissions: ['Manual', 'Torque Converter'],
-    heroImage: 'https://imgd.aeplcdn.com/664x374/n/2i4gfkb_1977566.jpg?q=80',
+    heroImage: 'https://imgd.aeplcdn.com/1056x594/n/2i4gfkb_1977566.jpg?q=80',
     gallery: ['https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80'],
     active: true,
     dataStatus: 'verified'

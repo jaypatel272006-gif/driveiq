@@ -51,12 +51,12 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
 
       {/* Image & Match Gauge */}
       <div className="lg:w-72 shrink-0 flex flex-col items-center justify-between gap-4 bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80 relative">
-        <div className="w-full h-44 rounded-xl overflow-hidden border border-slate-800 shadow-lg">
+        <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 shadow-lg bg-[#05070D]">
           <VehicleImage
             src={vehicle.images.hero || vehicle.image}
             alt={vehicle.name}
             loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="group-hover:scale-105 transition-transform duration-300"
           />
         </div>
         <div className="flex items-center justify-between w-full px-2 pt-2 border-t border-slate-800">

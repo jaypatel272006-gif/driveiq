@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { VehicleGallery } from '../components/ui/VehicleGallery';
+import { getVehicleImageSet } from '../data/vehicles';
 
 export const ModelDetailPage: React.FC = () => {
   const { brandSlug, modelSlug } = useParams<{ brandSlug: string; modelSlug: string }>();
@@ -50,12 +51,12 @@ export const ModelDetailPage: React.FC = () => {
   const isCompared = isInCompare(model.id);
   const isEV = model.availableFuelTypes.includes('Electric');
 
-  // Convert gallery strings into VehicleImageSet
+  const resolvedSet = getVehicleImageSet(model.id, model.heroImage);
   const galleryImageSet = {
-    hero: model.heroImage,
-    front: model.gallery[0] || model.heroImage,
-    side: model.gallery[1] || model.heroImage,
-    interior: model.gallery[2] || model.heroImage
+    hero: resolvedSet.hero,
+    front: model.gallery[0] || resolvedSet.front || resolvedSet.hero,
+    side: model.gallery[1] || resolvedSet.side || resolvedSet.hero,
+    interior: model.gallery[2] || resolvedSet.interior || resolvedSet.hero
   };
 
   return (

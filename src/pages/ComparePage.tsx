@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { compareVehicles } from '../services/comparisonEngine';
 import { GitCompare, Trophy, Plus, X, Sparkles, ArrowRight, Eye, Check, Search, ListChecks } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { VehicleImage } from '../components/ui/VehicleImage';
 
 type SpecCategory = 'pricing' | 'powertrain' | 'safety' | 'space' | 'ownership';
@@ -253,7 +254,12 @@ export const ComparePage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8"
+    >
       
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -352,7 +358,7 @@ export const ComparePage: React.FC = () => {
                   <X className="w-4 h-4" />
                 </button>
 
-                <div className="w-full h-40 rounded-2xl overflow-hidden border border-slate-800">
+                <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-800 bg-[#05070D]">
                   <VehicleImage src={car.images.hero || car.image} alt={car.name} loading="lazy" />
                 </div>
 
@@ -637,6 +643,6 @@ export const ComparePage: React.FC = () => {
         </div>
       )}
 
-    </div>
+    </motion.div>
   );
 };

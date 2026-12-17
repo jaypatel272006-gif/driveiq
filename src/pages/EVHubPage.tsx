@@ -132,7 +132,7 @@ export const EVHubPage: React.FC = () => {
           {evCars.map(car => (
             <div key={car.id} className="glass-card p-6 rounded-3xl border border-slate-800 space-y-4 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="w-full h-48 rounded-2xl overflow-hidden border border-slate-800">
+                <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-800 bg-[#05070D]">
                   <VehicleImage src={car.images.hero || car.image} alt={car.name} />
                 </div>
                 

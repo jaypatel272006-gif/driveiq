@@ -60,7 +60,7 @@ export const SafetyPage: React.FC = () => {
                 <ScoreRing score={car.safetyScore} size={60} strokeWidth={6} color="#3b82f6" label="Safety" />
               </div>
 
-              <div className="w-full h-44 rounded-2xl overflow-hidden border border-slate-800">
+              <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-800 bg-[#05070D]">
                 <VehicleImage src={car.images.hero || car.image} alt={car.name} />
               </div>
 

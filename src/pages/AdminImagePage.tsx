@@ -11,18 +11,12 @@ export const AdminImagePage: React.FC = () => {
 
   const vehicle = VEHICLES_DATA.find(v => v.id === selectedVehicleId) || VEHICLES_DATA[0];
 
-  const generatedCode = `{
-  id: '${vehicle.id}',
-  name: '${vehicle.name}',
-  brand: '${vehicle.brand}',
-  // ... other specs ...
-  images: {
-    hero: '${testUrl || vehicle.images.hero}',
-    front: '${vehicle.images.front || vehicle.images.hero}',
-    side: '${vehicle.images.side || vehicle.images.hero}',
-    interior: '${vehicle.images.interior || vehicle.images.hero}'
-  }
-}`;
+  const generatedCode = `'${vehicle.id}': {
+  hero: '${testUrl || vehicle.images.hero}',
+  front: '${vehicle.images.front || vehicle.images.hero}',
+  side: '${vehicle.images.side || vehicle.images.hero}',
+  interior: '${vehicle.images.interior || vehicle.images.hero}'
+},`;
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(generatedCode);

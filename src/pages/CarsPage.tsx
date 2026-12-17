@@ -4,7 +4,20 @@ import { CARS_DATA, BRANDS, BODY_TYPES, FUEL_TYPES } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import { VehicleCard } from '../components/ui/VehicleCard';
 import { VehicleImage } from '../components/ui/VehicleImage';
-import { Search, Filter, X, SlidersHorizontal, Sparkles, Check, GitCompare, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  Filter,
+  X,
+  SlidersHorizontal,
+  Sparkles,
+  Check,
+  GitCompare,
+  ArrowRight,
+  ChevronDown,
+  LayoutGrid,
+  List,
+} from 'lucide-react';
 
 export const CarsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -32,6 +45,18 @@ export const CarsPage: React.FC = () => {
   const [requireADAS, setRequireADAS] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [sortBy, setSortBy] = useState<'priceAsc' | 'priceDesc' | 'safety' | 'resale' | 'maintenance'>('safety');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [openSections, setOpenSections] = useState({
+    brands: true,
+    bodyTypes: true,
+    fuelTypes: true,
+    marketBudget: true,
+    features: true,
+  });
+
+  const toggleSection = (section: keyof typeof openSections) => {
+    setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
 
   useEffect(() => {
     const body = searchParams.get('body');
@@ -122,7 +147,12 @@ export const CarsPage: React.FC = () => {
     .filter(Boolean) as typeof CARS_DATA;
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 pb-28">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 pb-28"
+    >
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -235,195 +265,312 @@ export const CarsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Multi-Select Brands */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Brands ({selectedBrands.length || 'All'})
-              </span>
+          {/* Multi-Select Brands (Collapsible) */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => toggleSection('brands')}
+                aria-expanded={openSections.brands}
+                className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider hover:text-cyan-300 transition-colors"
+              >
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    openSections.brands ? 'rotate-0' : '-rotate-90'
+                  }`}
+                />
+                <span>Brands ({selectedBrands.length || 'All'})</span>
+              </button>
               {selectedBrands.length > 0 && (
                 <button onClick={() => setSelectedBrands([])} className="text-[10px] text-cyan-400 hover:underline">
                   Clear
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {brandOptions.map(b => {
-                const active = selectedBrands.includes(b);
-                return (
-                  <button
-                    key={b}
-                    type="button"
-                    onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
-                      active
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
-                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
-                    }`}
-                  >
-                    {active && <Check className="w-3 h-3" />}
-                    {b}
-                  </button>
-                );
-              })}
-            </div>
+            {openSections.brands && (
+              <div className="flex flex-wrap gap-1.5">
+                {brandOptions.map(b => {
+                  const active = selectedBrands.includes(b);
+                  return (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                        active
+                          ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-sm shadow-cyan-500/10'
+                          : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/25'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3" />}
+                      {b}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Multi-Select Body Types */}
-          <div className="space-y-2 pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Body Types ({selectedBodies.length || 'All'})
-              </span>
+          {/* Multi-Select Body Types (Collapsible) */}
+          <div className="space-y-2.5 pt-2.5 border-t border-white/10">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => toggleSection('bodyTypes')}
+                aria-expanded={openSections.bodyTypes}
+                className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider hover:text-cyan-300 transition-colors"
+              >
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    openSections.bodyTypes ? 'rotate-0' : '-rotate-90'
+                  }`}
+                />
+                <span>Body Types ({selectedBodies.length || 'All'})</span>
+              </button>
               {selectedBodies.length > 0 && (
                 <button onClick={() => setSelectedBodies([])} className="text-[10px] text-cyan-400 hover:underline">
                   Clear
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {bodyOptions.map(b => {
-                const active = selectedBodies.includes(b);
-                return (
-                  <button
-                    key={b}
-                    type="button"
-                    onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
-                      active
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
-                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
-                    }`}
-                  >
-                    {active && <Check className="w-3 h-3" />}
-                    {b}
-                  </button>
-                );
-              })}
-            </div>
+            {openSections.bodyTypes && (
+              <div className="flex flex-wrap gap-1.5">
+                {bodyOptions.map(b => {
+                  const active = selectedBodies.includes(b);
+                  return (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                        active
+                          ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-sm shadow-cyan-500/10'
+                          : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/25'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3" />}
+                      {b}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Multi-Select Fuel Types */}
-          <div className="space-y-2 pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Fuel Types ({selectedFuels.length || 'All'})
-              </span>
+          {/* Multi-Select Fuel Types (Collapsible) */}
+          <div className="space-y-2.5 pt-2.5 border-t border-white/10">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => toggleSection('fuelTypes')}
+                aria-expanded={openSections.fuelTypes}
+                className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider hover:text-cyan-300 transition-colors"
+              >
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    openSections.fuelTypes ? 'rotate-0' : '-rotate-90'
+                  }`}
+                />
+                <span>Fuel Types ({selectedFuels.length || 'All'})</span>
+              </button>
               {selectedFuels.length > 0 && (
                 <button onClick={() => setSelectedFuels([])} className="text-[10px] text-cyan-400 hover:underline">
                   Clear
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {fuelOptions.map(f => {
-                const active = selectedFuels.includes(f);
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
-                      active
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
-                    }`}
-                  >
-                    {active && <Check className="w-3 h-3" />}
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
+            {openSections.fuelTypes && (
+              <div className="flex flex-wrap gap-1.5">
+                {fuelOptions.map(f => {
+                  const active = selectedFuels.includes(f);
+                  return (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                        active
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-sm shadow-emerald-500/10'
+                          : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/25'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3" />}
+                      {f}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-white/10">
-            <label htmlFor="market-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Market Status
-            </label>
-            <select
-              id="market-desktop"
-              value={marketFilter}
-              onChange={e => setMarketFilter(e.target.value)}
-              className="input-driveiq text-xs py-2"
+          {/* Market Status & Max Budget (Collapsible) */}
+          <div className="space-y-3 pt-2.5 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => toggleSection('marketBudget')}
+              aria-expanded={openSections.marketBudget}
+              className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider hover:text-cyan-300 transition-colors w-full text-left"
             >
-              <option value="current">Current Models</option>
-              <option value="upcoming">Upcoming Launches</option>
-              <option value="discontinued">Discontinued</option>
-              <option value="all">All Models</option>
-            </select>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                  openSections.marketBudget ? 'rotate-0' : '-rotate-90'
+                }`}
+              />
+              <span>Budget & Market Status</span>
+            </button>
+
+            {openSections.marketBudget && (
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <label htmlFor="market-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    Market Status
+                  </label>
+                  <select
+                    id="market-desktop"
+                    value={marketFilter}
+                    onChange={e => setMarketFilter(e.target.value)}
+                    className="input-driveiq text-xs py-2"
+                  >
+                    <option value="current">Current Models</option>
+                    <option value="upcoming">Upcoming Launches</option>
+                    <option value="discontinued">Discontinued</option>
+                    <option value="all">All Models</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5 font-tech-mono">
+                  <div className="flex justify-between text-[11px] text-slate-300">
+                    <span>Max Budget:</span>
+                    <span className="text-cyan-400 font-bold">₹{maxPrice} Lakhs</span>
+                  </div>
+                  <input
+                    type="range"
+                    aria-label="Max Budget in Lakhs"
+                    min={4}
+                    max={70}
+                    step={1}
+                    value={maxPrice}
+                    onChange={e => setMaxPrice(Number(e.target.value))}
+                    className="w-full accent-cyan-400"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="space-y-1.5 font-tech-mono">
-            <div className="flex justify-between text-[11px] text-slate-300">
-              <span>Max Budget:</span>
-              <span className="text-cyan-400 font-bold">₹{maxPrice} Lakhs</span>
-            </div>
-            <input
-              type="range"
-              aria-label="Max Budget in Lakhs"
-              min={4}
-              max={70}
-              step={1}
-              value={maxPrice}
-              onChange={e => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-cyan-400"
-            />
-          </div>
+          {/* Safety & Premium Features (Collapsible) */}
+          <div className="space-y-2.5 pt-2.5 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => toggleSection('features')}
+              aria-expanded={openSections.features}
+              className="flex items-center gap-1.5 text-[10px] font-bold text-slate-300 uppercase tracking-wider hover:text-cyan-300 transition-colors w-full text-left"
+            >
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                  openSections.features ? 'rotate-0' : '-rotate-90'
+                }`}
+              />
+              <span>Safety & Comfort</span>
+            </button>
 
-          <div className="space-y-2.5 pt-3 border-t border-white/10 text-xs">
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="sunroof-desktop"
-                checked={requireSunroof}
-                onChange={e => setRequireSunroof(e.target.checked)}
-                className="accent-cyan-400 rounded"
-              />
-              <label htmlFor="sunroof-desktop" className="text-slate-300 cursor-pointer">Has Sunroof</label>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="adas-desktop"
-                checked={requireADAS}
-                onChange={e => setRequireADAS(e.target.checked)}
-                className="accent-cyan-400 rounded"
-              />
-              <label htmlFor="adas-desktop" className="text-slate-300 cursor-pointer">Has ADAS (Level 2)</label>
-            </div>
+            {openSections.features && (
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="sunroof-desktop"
+                    checked={requireSunroof}
+                    onChange={e => setRequireSunroof(e.target.checked)}
+                    className="accent-cyan-400 rounded"
+                  />
+                  <label htmlFor="sunroof-desktop" className="text-slate-300 cursor-pointer">Has Sunroof</label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="adas-desktop"
+                    checked={requireADAS}
+                    onChange={e => setRequireADAS(e.target.checked)}
+                    className="accent-cyan-400 rounded"
+                  />
+                  <label htmlFor="adas-desktop" className="text-slate-300 cursor-pointer">Has ADAS (Level 2)</label>
+                </div>
+              </div>
+            )}
           </div>
         </aside>
 
         {/* Right Section: Sort Bar + Vehicle Cards */}
-        <section className="lg:col-span-9 space-y-6" aria-label="Vehicle Results">
+        <section className="lg:col-span-9 space-y-5" aria-label="Vehicle Results">
           
-          {/* Top Sort Controls */}
-          <div className="card-level-1 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-400 font-tech-mono">
-              <span>SORT ENGINE:</span>
-              <select
-                aria-label="Sort Vehicles"
-                value={sortBy}
-                onChange={e => setSortBy(e.target.value as 'priceAsc' | 'priceDesc' | 'safety' | 'resale' | 'maintenance')}
-                className="bg-[#080C14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-medium"
-              >
-                <option value="safety">Highest Safety Rating 🏆</option>
-                <option value="resale">Best Resale Value</option>
-                <option value="maintenance">Lowest Maintenance</option>
-                <option value="priceAsc">Price: Low to High</option>
-                <option value="priceDesc">Price: High to Low</option>
-              </select>
+          {/* Top Catalogue Toolbar: Result Count + Sort + Clear + Grid/List Toggle */}
+          <div className="card-level-1 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-tech-mono font-bold text-cyan-300">
+                {filteredCars.length} {filteredCars.length === 1 ? 'VEHICLE' : 'VEHICLES'}
+              </span>
+
+              <div className="flex items-center gap-2 text-xs text-slate-400 font-tech-mono">
+                <span className="hidden sm:inline">SORT:</span>
+                <select
+                  aria-label="Sort Vehicles"
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value as 'priceAsc' | 'priceDesc' | 'safety' | 'resale' | 'maintenance')}
+                  className="bg-[#080C14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-medium"
+                >
+                  <option value="safety">Highest Safety Rating 🏆</option>
+                  <option value="resale">Best Resale Value</option>
+                  <option value="maintenance">Lowest Maintenance</option>
+                  <option value="priceAsc">Price: Low to High</option>
+                  <option value="priceDesc">Price: High to Low</option>
+                </select>
+              </div>
             </div>
 
-            {activeFilterCount > 0 && (
-              <button
-                onClick={resetFilters}
-                className="text-xs font-tech-mono text-cyan-400 hover:underline self-end sm:self-auto"
+            <div className="flex items-center gap-2.5 ml-auto">
+              {activeFilterCount > 0 && (
+                <button
+                  onClick={resetFilters}
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] font-tech-mono text-cyan-400 hover:bg-cyan-500/10 border border-cyan-500/25 transition-colors"
+                >
+                  Clear All ({activeFilterCount})
+                </button>
+              )}
+
+              <div
+                className="flex items-center bg-[#080C14] border border-white/10 rounded-lg p-0.5"
+                role="group"
+                aria-label="View Mode"
               >
-                Clear Filters ({activeFilterCount})
-              </button>
-            )}
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  aria-label="Grid View"
+                  aria-pressed={viewMode === 'grid'}
+                  className={`p-1.5 rounded-md transition-all ${
+                    viewMode === 'grid'
+                      ? 'bg-cyan-500 text-slate-950 shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  aria-label="List View"
+                  aria-pressed={viewMode === 'list'}
+                  className={`p-1.5 rounded-md transition-all ${
+                    viewMode === 'list'
+                      ? 'bg-cyan-500 text-slate-950 shadow-sm'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Active Multi-Filter Pills */}
@@ -433,7 +580,7 @@ export const CarsPage: React.FC = () => {
                 <button
                   key={`pill-b-${b}`}
                   onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
-                  className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center gap-1 hover:bg-cyan-500/25 transition-colors"
                 >
                   {b} <X className="w-3 h-3" />
                 </button>
@@ -442,7 +589,7 @@ export const CarsPage: React.FC = () => {
                 <button
                   key={`pill-body-${b}`}
                   onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
-                  className="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 flex items-center gap-1 hover:bg-blue-500/25 transition-colors"
                 >
                   {b} <X className="w-3 h-3" />
                 </button>
@@ -451,7 +598,7 @@ export const CarsPage: React.FC = () => {
                 <button
                   key={`pill-f-${f}`}
                   onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
-                  className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1 hover:bg-emerald-500/25 transition-colors"
                 >
                   {f} <X className="w-3 h-3" />
                 </button>
@@ -459,11 +606,17 @@ export const CarsPage: React.FC = () => {
             </div>
           )}
 
-          {/* Vehicles Grid */}
+          {/* Vehicles Grid / List */}
           {filteredCars.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              className={
+                viewMode === 'grid'
+                  ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch'
+                  : 'grid grid-cols-1 gap-4'
+              }
+            >
               {filteredCars.map(car => (
-                <VehicleCard key={car.id} vehicle={car} />
+                <VehicleCard key={car.id} vehicle={car} layout={viewMode} />
               ))}
             </div>
           ) : (
@@ -552,9 +705,22 @@ export const CarsPage: React.FC = () => {
       )}
 
       {/* MOBILE BOTTOM-SHEET MULTI-FILTER MODAL */}
-      {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-md p-0 sm:p-4">
-          <div className="w-full max-w-lg card-level-3 p-6 rounded-t-3xl sm:rounded-2xl max-h-[85vh] overflow-y-auto space-y-6 animate-slide-up">
+      <AnimatePresence>
+        {isMobileFilterOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-md p-0 sm:p-4"
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 40, opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="w-full max-w-lg card-level-3 p-6 rounded-t-3xl sm:rounded-2xl max-h-[85vh] overflow-y-auto space-y-6"
+            >
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2">
                 <Filter className="w-5 h-5 text-cyan-400" />
@@ -711,10 +877,11 @@ export const CarsPage: React.FC = () => {
                 Apply Filters ({filteredCars.length})
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-    </div>
+    </motion.div>
   );
 };
