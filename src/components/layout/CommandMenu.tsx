@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { searchVehicles } from '../../services/searchService';
+import { VehicleImage } from '../ui/VehicleImage';
 import { Search, X, Car, Sliders, Calculator, ShieldCheck, Zap, DollarSign, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -21,7 +22,7 @@ export const CommandMenu: React.FC = () => {
     { label: 'Safety Ratings Dashboard', path: '/safety', icon: ShieldCheck, category: 'Tool' }
   ];
 
-  const matchingCars = searchVehicles(query);
+  const matchingCars = searchVehicles(query).slice(0, 8);
 
   const matchingTools = quickTools.filter(
     t => t.label.toLowerCase().includes(query.toLowerCase())
@@ -40,6 +41,8 @@ export const CommandMenu: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95, y: -10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -10 }}
+          role="dialog"
+          aria-label="Global Vehicle & Tool Search"
           className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
         >
           {/* Header Search Bar */}
@@ -47,6 +50,7 @@ export const CommandMenu: React.FC = () => {
             <Search className="w-5 h-5 text-cyan-400 shrink-0" />
             <input
               type="text"
+              aria-label="Search cars, tools, or calculators"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Type to search cars (e.g. Creta, Nexon EV), tools, or calculators..."
@@ -55,6 +59,7 @@ export const CommandMenu: React.FC = () => {
             />
             <button
               onClick={() => setIsSearchOpen(false)}
+              aria-label="Close Search"
               className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
             >
               <X className="w-5 h-5" />
@@ -75,11 +80,13 @@ export const CommandMenu: React.FC = () => {
                   {matchingCars.map(car => (
                     <button
                       key={car.id}
-                      onClick={() => handleSelect(`/cars/${car.id}`)}
+                      onClick={() => handleSelect(car.canonicalRoute || `/cars/${car.id}`)}
                       className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-800/70 text-left transition-colors group"
                     >
                       <div className="flex items-center gap-3">
-                        <img src={car.image} alt={car.name} className="w-10 h-7 rounded object-cover" />
+                        <div className="w-11 h-8 rounded overflow-hidden shrink-0 border border-slate-800">
+                          <VehicleImage src={car.images.hero || car.image} alt={car.name} />
+                        </div>
                         <div>
                           <span className="text-sm font-semibold text-white group-hover:text-cyan-400 transition-colors">
                             {car.name}

@@ -29,6 +29,9 @@ interface AppContextType {
   setIsSearchOpen: (open: boolean) => void;
   isAIAdvisorOpen: boolean;
   setIsAIAdvisorOpen: (open: boolean) => void;
+  aiQueuedPrompt: string | null;
+  clearAIQueuedPrompt: () => void;
+  openAIAdvisorWithPrompt: (prompt: string) => void;
   testDriveModalData: { carId: string; carName: string; variantName?: string } | null;
   openTestDriveModal: (carId: string, carName: string, variantName?: string) => void;
   closeTestDriveModal: () => void;
@@ -48,6 +51,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isAIAdvisorOpen, setIsAIAdvisorOpen] = useState<boolean>(false);
+  const [aiQueuedPrompt, setAiQueuedPrompt] = useState<string | null>(null);
   const [testDriveModalData, setTestDriveModalData] = useState<{ carId: string; carName: string; variantName?: string } | null>(null);
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
@@ -133,6 +137,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Journey stage updated to ${stage}`, 'info');
   };
 
+  const openAIAdvisorWithPrompt = (prompt: string) => {
+    setAiQueuedPrompt(prompt);
+    setIsAIAdvisorOpen(true);
+  };
+
+  const clearAIQueuedPrompt = () => {
+    setAiQueuedPrompt(null);
+  };
+
   const openTestDriveModal = (carId: string, carName: string, variantName?: string) => {
     setTestDriveModalData({ carId, carName, variantName });
   };
@@ -172,6 +185,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsSearchOpen,
         isAIAdvisorOpen,
         setIsAIAdvisorOpen,
+        aiQueuedPrompt,
+        clearAIQueuedPrompt,
+        openAIAdvisorWithPrompt,
         testDriveModalData,
         openTestDriveModal,
         closeTestDriveModal,

@@ -91,8 +91,11 @@ export interface Vehicle {
   aiVerdict: string;
 }
 
+export type DesiredFeatureTag = 'Sunroof' | 'ADAS' | '360 Camera' | 'Ventilated Seats' | '6+ Airbags';
+
 export interface UserProfile {
   budgetLakhs: number;
+  bodyPreference?: BodyType | "Doesn't matter";
   fuelPreference: FuelType;
   transmissionPreference: TransmissionType;
   cityPercentage: number;
@@ -101,6 +104,7 @@ export interface UserProfile {
   monthlyKm: number;
   familySize: number;
   bootRequirement: BootRequirement;
+  desiredFeatures?: DesiredFeatureTag[];
   priorities: PriorityCategory[];
 }
 

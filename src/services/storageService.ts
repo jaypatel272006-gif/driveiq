@@ -12,6 +12,7 @@ const KEYS = {
 
 export const DEFAULT_USER_PROFILE: UserProfile = {
   budgetLakhs: 15,
+  bodyPreference: "Doesn't matter",
   fuelPreference: 'Petrol',
   transmissionPreference: 'Any Automatic',
   cityPercentage: 60,
@@ -20,6 +21,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   monthlyKm: 1500,
   familySize: 5,
   bootRequirement: 'Large',
+  desiredFeatures: [],
   priorities: ['Safety', 'Mileage', 'Comfort', 'Features', 'Reliability', 'Resale']
 };
 
@@ -49,7 +51,7 @@ export const storageService = {
   getProfile(): UserProfile {
     try {
       const val = localStorage.getItem(KEYS.PROFILE);
-      return val ? JSON.parse(val) : DEFAULT_USER_PROFILE;
+      return val ? { ...DEFAULT_USER_PROFILE, ...JSON.parse(val) } : DEFAULT_USER_PROFILE;
     } catch {
       return DEFAULT_USER_PROFILE;
     }

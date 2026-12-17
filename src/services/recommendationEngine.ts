@@ -96,6 +96,40 @@ export function calculateRecommendation(vehicle: Vehicle, profile: UserProfile):
     runningCostFit = 72;
   }
 
+  // 7. Body Category Fit (0 - 100)
+  let bodyFit = 100;
+  if (profile.bodyPreference && profile.bodyPreference !== "Doesn't matter") {
+    if (vehicle.bodyType === profile.bodyPreference) {
+      bodyFit = 100;
+    } else if (
+      (profile.bodyPreference === 'SUV' && vehicle.bodyType === 'Compact SUV') ||
+      (profile.bodyPreference === 'Compact SUV' && vehicle.bodyType === 'SUV')
+    ) {
+      bodyFit = 75;
+    } else {
+      bodyFit = 35;
+    }
+  }
+
+  // 8. Important Features Fit (0 - 100)
+  let featureMatchFit = scores.featureScore;
+  const requestedFeatures = profile.desiredFeatures || [];
+  const missingRequested: string[] = [];
+  const matchedRequested: string[] = [];
+  if (requestedFeatures.length > 0) {
+    requestedFeatures.forEach(feat => {
+      const hasFeat =
+        (feat === 'Sunroof' && vehicle.variants.some(v => v.hasSunroof)) ||
+        (feat === 'ADAS' && vehicle.variants.some(v => v.hasADAS)) ||
+        (feat === '360 Camera' && vehicle.variants.some(v => v.has360Camera)) ||
+        (feat === 'Ventilated Seats' && vehicle.variants.some(v => v.hasVentilatedSeats)) ||
+        (feat === '6+ Airbags' && vehicle.variants.some(v => v.airbagCount >= 6));
+      if (hasFeat) matchedRequested.push(feat);
+      else missingRequested.push(feat);
+    });
+    featureMatchFit = Math.round((matchedRequested.length / requestedFeatures.length) * 100);
+  }
+
   // Sub-scores
   const safetyFit = scores.safetyScore;
   const comfortFit = scores.comfortScore;
@@ -148,15 +182,16 @@ export function calculateRecommendation(vehicle: Vehicle, profile: UserProfile):
     { value: budgetFit, weight: 2.2 },
     { value: fuelFit, weight: 1.8 },
     { value: transmissionFit, weight: 1.6 },
+    { value: bodyFit, weight: profile.bodyPreference && profile.bodyPreference !== "Doesn't matter" ? 1.8 : 0.6 },
     { value: usageFit, weight: 1.5 },
     { value: familyFit, weight: 1.4 },
     { value: safetyFit, weight: priorityWeights['Safety'] },
     { value: runningCostFit, weight: priorityWeights['Mileage'] },
     { value: performanceFit, weight: priorityWeights['Performance'] },
     { value: comfortFit, weight: priorityWeights['Comfort'] },
-    { value: scores.featureScore, weight: priorityWeights['Features'] },
+    { value: featureMatchFit, weight: requestedFeatures.length > 0 ? Math.max(1.6, priorityWeights['Features']) : priorityWeights['Features'] },
     { value: reliabilityFit, weight: priorityWeights['Reliability'] },
-    { value: resaleFit, weight: priorityWeights['Resale'] },
+    { value: resaleFit, weight: priorityWeights['Resale'] }
   ];
 
   components.forEach(c => {
@@ -168,35 +203,40 @@ export function calculateRecommendation(vehicle: Vehicle, profile: UserProfile):
 
   // Dynamic Score Ring Color
   let matchRingColor = '#06b6d4';
-  if (finalMatchPercent >= 90) matchRingColor = '#10b981'; // Emerald
-  else if (finalMatchPercent >= 80) matchRingColor = '#06b6d4'; // Cyan
-  else if (finalMatchPercent >= 70) matchRingColor = '#3b82f6'; // Blue
-  else matchRingColor = '#f59e0b'; // Amber
+  if (finalMatchPercent >= 90) matchRingColor = '#10b981';
+  else if (finalMatchPercent >= 80) matchRingColor = '#06b6d4';
+  else if (finalMatchPercent >= 70) matchRingColor = '#3b82f6';
+  else matchRingColor = '#f59e0b';
 
   // Why We Recommend List
   const whyRecommend: string[] = [];
+  if (profile.bodyPreference && profile.bodyPreference !== "Doesn't matter" && vehicle.bodyType === profile.bodyPreference) {
+    whyRecommend.push(`Matches your preferred ${vehicle.bodyType} category`);
+  }
   if (budgetFit >= 90) whyRecommend.push(`Fits within your ₹${profile.budgetLakhs} Lakh target budget`);
-  if (safetyFit >= 90) whyRecommend.push(`Outstanding ${vehicle.ncapRating}-Star safety rating for family protection`);
-  if (usageFit >= 85) whyRecommend.push(`Optimized for your ${profile.cityPercentage}% City / ${profile.highwayPercentage}% Highway driving pattern`);
-  if (runningCostFit >= 85) whyRecommend.push(`Ultra-efficient running economics for your ${profile.monthlyKm} km monthly distance`);
+  if (matchedRequested.length > 0) whyRecommend.push(`Includes requested ${matchedRequested.join(', ')}`);
+  if (safetyFit >= 90) whyRecommend.push(`Strong ${vehicle.ncapRating}-Star safety rating for family protection`);
+  if (usageFit >= 85) whyRecommend.push(`Optimized for ${profile.cityPercentage}% City / ${profile.highwayPercentage}% Highway driving`);
+  if (runningCostFit >= 85) whyRecommend.push(`Efficient running economics for ${profile.monthlyKm} km/month`);
   if (resaleFit >= 88) whyRecommend.push(`High 5-year resale value retention (${vehicle.resaleValue5YrPercent}%)`);
-  if (whyRecommend.length < 3) whyRecommend.push(`High family practicality with ${vehicle.bootSpaceLiters}L boot space`);
+  if (whyRecommend.length < 3) whyRecommend.push(`Practical ${vehicle.bootSpaceLiters}L boot & ${vehicle.seatingCapacity}-seat cabin`);
 
   // Things to Consider List
   const thingsToConsider: string[] = [];
-  if (vehicle.ncapRating < 4) thingsToConsider.push(`Safety rating is ${vehicle.ncapRating}-Star GNCAP; top trim required for ADAS`);
-  if (startPrice > profile.budgetLakhs) thingsToConsider.push(`Starting price is slightly above your target ₹${profile.budgetLakhs}L budget`);
-  if (vehicle.bootSpaceLiters < reqLiters) thingsToConsider.push(`Boot capacity (${vehicle.bootSpaceLiters}L) is tighter than your ${profile.bootRequirement} requirement`);
-  if (scores.maintenanceScore < 80) thingsToConsider.push(`Annual maintenance costs are slightly higher than class average`);
-  if (thingsToConsider.length === 0) thingsToConsider.push(`Higher trim levels required to unlock full feature potential`);
+  if (missingRequested.length > 0) thingsToConsider.push(`Does not offer ${missingRequested.join(', ')} in this lineup`);
+  if (vehicle.ncapRating < 4) thingsToConsider.push(`NCAP rating is ${vehicle.ncapRating}-Star (${vehicle.ncapTestAgency})`);
+  if (startPrice > profile.budgetLakhs) thingsToConsider.push(`Starting price (₹${startPrice}L) exceeds your ₹${profile.budgetLakhs}L target`);
+  if (vehicle.bootSpaceLiters < reqLiters) thingsToConsider.push(`Boot capacity (${vehicle.bootSpaceLiters}L) is smaller than your ${profile.bootRequirement} preference`);
+  if (scores.maintenanceScore < 80) thingsToConsider.push(`Annual maintenance costs (~₹${vehicle.annualMaintenanceEstRs.toLocaleString()}/yr) are above average`);
+  if (thingsToConsider.length === 0) thingsToConsider.push(`Higher variants required for full top-trim feature suite`);
 
   return {
     vehicle,
     matchPercentage: finalMatchPercent,
     matchRingColor,
     scoreBreakdown,
-    whyRecommend,
-    thingsToConsider
+    whyRecommend: whyRecommend.slice(0, 4),
+    thingsToConsider: thingsToConsider.slice(0, 3)
   };
 }
 

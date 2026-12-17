@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { CARS_DATA } from '../data/cars';
 import { rankVehicles } from '../services/recommendationEngine';
-import { UserProfile, FuelType, TransmissionType, BootRequirement, PriorityCategory, Vehicle } from '../types/car';
+import { UserProfile, FuelType, TransmissionType, BootRequirement, BodyType, DesiredFeatureTag, Vehicle } from '../types/car';
 import { RecommendationCard } from '../components/finder/RecommendationCard';
 import { WhyThisCarModal } from '../components/finder/WhyThisCarModal';
 import { SkeletonCard } from '../components/ui/SkeletonCard';
@@ -17,9 +17,27 @@ import {
   ArrowRight,
   ArrowLeft,
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Check
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+
+const BODY_CATEGORY_OPTIONS: Array<BodyType | "Doesn't matter"> = [
+  "Doesn't matter",
+  'SUV',
+  'Compact SUV',
+  'Sedan',
+  'Hatchback',
+  'MPV'
+];
+
+const IMPORTANT_FEATURES: DesiredFeatureTag[] = [
+  'Sunroof',
+  'ADAS',
+  '360 Camera',
+  'Ventilated Seats',
+  '6+ Airbags'
+];
 
 export const FinderPage: React.FC = () => {
   const { userProfile, updateProfile } = useApp();
@@ -30,23 +48,12 @@ export const FinderPage: React.FC = () => {
   const [showResults, setShowResults] = useState<boolean>(false);
   const [selectedWhyCar, setSelectedWhyCar] = useState<Vehicle | null>(null);
 
-  // Available Priorities for Step 7
-  const allPriorities: PriorityCategory[] = [
-    'Safety',
-    'Mileage',
-    'Performance',
-    'Comfort',
-    'Features',
-    'Space',
-    'Reliability',
-    'Maintenance',
-    'Resale',
-    'Looks',
-    'Driving Experience',
-    'Technology'
-  ];
+  const toggleDesiredFeature = (feat: DesiredFeatureTag) => {
+    const current = profile.desiredFeatures || [];
+    const updated = current.includes(feat) ? current.filter(f => f !== feat) : [...current, feat];
+    setProfileState({ ...profile, desiredFeatures: updated });
+  };
 
-  // Move priority up in list
   const movePriorityUp = (index: number) => {
     if (index === 0) return;
     const updated = [...profile.priorities];
@@ -56,7 +63,6 @@ export const FinderPage: React.FC = () => {
     setProfileState({ ...profile, priorities: updated });
   };
 
-  // Move priority down in list
   const movePriorityDown = (index: number) => {
     if (index === profile.priorities.length - 1) return;
     const updated = [...profile.priorities];
@@ -66,7 +72,6 @@ export const FinderPage: React.FC = () => {
     setProfileState({ ...profile, priorities: updated });
   };
 
-  // Slider change handler ensuring totals remain 100%
   const handleUsageChange = (field: 'cityPercentage' | 'highwayPercentage', value: number) => {
     if (field === 'cityPercentage') {
       const city = value;
@@ -87,10 +92,9 @@ export const FinderPage: React.FC = () => {
       setIsAnalyzing(false);
       setShowResults(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 700);
+    }, 650);
   };
 
-  // Ranked Results
   const rankedResults = rankVehicles(CARS_DATA, profile);
   const topMatches = rankedResults.slice(0, 5);
 
@@ -107,7 +111,7 @@ export const FinderPage: React.FC = () => {
           Find Your <span className="text-gradient-cyan">Perfect Vehicle Match</span>
         </h1>
         <p className="text-sm text-slate-400">
-          Answer 7 quick lifestyle questions. Our algorithm evaluates budget, running costs, safety, and priority weights using real dataset specs.
+          Answer 7 quick lifestyle questions. Our algorithm evaluates budget, vehicle category, running costs, safety, features, and priority weights using real dataset specs.
         </p>
       </div>
 
@@ -146,7 +150,7 @@ export const FinderPage: React.FC = () => {
                   <DollarSign className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white">Target On-Road Budget</h3>
+                  <h2 className="text-xl font-bold text-white">Target On-Road Budget</h2>
                   <p className="text-xs text-slate-400">What is your maximum target budget for your new car?</p>
                 </div>
               </div>
@@ -167,7 +171,6 @@ export const FinderPage: React.FC = () => {
                 ))}
               </div>
 
-              {/* Custom Budget Slider */}
               <div className="pt-4 border-t border-white/10 space-y-2 font-tech-mono">
                 <div className="flex items-center justify-between text-xs text-slate-300">
                   <span>Custom Budget:</span>
@@ -175,6 +178,7 @@ export const FinderPage: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Target Budget in Lakhs"
                   min={5}
                   max={45}
                   step={1}
@@ -186,7 +190,7 @@ export const FinderPage: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 2: FUEL */}
+          {/* STEP 2: VEHICLE CATEGORY & FUEL */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -194,30 +198,52 @@ export const FinderPage: React.FC = () => {
                   <Fuel className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white">Fuel Preference</h3>
-                  <p className="text-xs text-slate-400">Select your preferred fuel type or powertrain.</p>
+                  <h2 className="text-xl font-bold text-white">Vehicle Category & Fuel</h2>
+                  <p className="text-xs text-slate-400">Choose your preferred body style and fuel powertrain.</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {(['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric', "Doesn't matter"] as FuelType[]).map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setProfileState({ ...profile, fuelPreference: f })}
-                    className={`p-4 rounded-xl text-center border font-bold transition-all ${
-                      profile.fuelPreference === f
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
-                        : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Vehicle Category</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {BODY_CATEGORY_OPTIONS.map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setProfileState({ ...profile, bodyPreference: cat })}
+                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
+                        (profile.bodyPreference || "Doesn't matter") === cat
+                          ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
+                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-white/10">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Fuel Preference</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {(['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric', "Doesn't matter"] as FuelType[]).map(f => (
+                    <button
+                      key={f}
+                      onClick={() => setProfileState({ ...profile, fuelPreference: f })}
+                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
+                        profile.fuelPreference === f
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
-          {/* STEP 3: TRANSMISSION */}
+          {/* STEP 3: TRANSMISSION & IMPORTANT FEATURES */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -225,25 +251,54 @@ export const FinderPage: React.FC = () => {
                   <Gauge className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-white">Transmission Preference</h3>
-                  <p className="text-xs text-slate-400">Do you prefer manual gear-shifting or stress-free automatic?</p>
+                  <h2 className="text-xl font-bold text-white">Transmission & Important Features</h2>
+                  <p className="text-xs text-slate-400">Pick your gearbox preference and must-have features.</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {(['Manual', 'Any Automatic', 'CVT', 'DCT', 'Torque Converter', "Doesn't matter"] as TransmissionType[]).map(t => (
-                  <button
-                    key={t}
-                    onClick={() => setProfileState({ ...profile, transmissionPreference: t })}
-                    className={`p-4 rounded-xl text-center border font-bold transition-all ${
-                      profile.transmissionPreference === t
-                        ? 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-500/20'
-                        : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+              <div className="space-y-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Transmission</span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {(['Manual', 'Any Automatic', 'CVT', 'DCT', 'Torque Converter', "Doesn't matter"] as TransmissionType[]).map(t => (
+                    <button
+                      key={t}
+                      onClick={() => setProfileState({ ...profile, transmissionPreference: t })}
+                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
+                        profile.transmissionPreference === t
+                          ? 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-500/20'
+                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-white/10">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                  Important Features (Optional)
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {IMPORTANT_FEATURES.map(feat => {
+                    const active = (profile.desiredFeatures || []).includes(feat);
+                    return (
+                      <button
+                        key={feat}
+                        type="button"
+                        onClick={() => toggleDesiredFeature(feat)}
+                        className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all ${
+                          active
+                            ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                            : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5" />}
+                        {feat}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}

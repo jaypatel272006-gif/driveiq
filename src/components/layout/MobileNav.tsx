@@ -16,7 +16,7 @@ export const MobileNav: React.FC = () => {
   ];
 
   return (
-    <div className="xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-2 py-2 flex items-center justify-around">
+    <nav aria-label="Mobile Navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-2 py-2 flex items-center justify-around">
       {mobileItems.map(item => {
         const isActive = location.pathname === item.path;
         const Icon = item.icon;
@@ -45,6 +45,6 @@ export const MobileNav: React.FC = () => {
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 };
