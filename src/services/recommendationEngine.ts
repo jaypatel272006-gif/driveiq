@@ -33,30 +33,43 @@ export function calculateRecommendation(vehicle: Vehicle, profile: UserProfile):
     budgetFit = 92; // Slightly under budget
   }
 
-  // 2. Fuel Fit Score (0 - 100)
+  // 2. Fuel Fit Score (0 - 100) — supports single or multi-select fuels
+  const fuelPrefs =
+    profile.fuelPreferences && profile.fuelPreferences.length > 0
+      ? profile.fuelPreferences
+      : profile.fuelPreference !== "Doesn't matter"
+      ? [profile.fuelPreference]
+      : [];
+
   let fuelFit = 100;
-  if (profile.fuelPreference !== "Doesn't matter") {
-    if (vehicle.fuelTypes.includes(profile.fuelPreference)) {
-      fuelFit = 100;
-    } else if (profile.fuelPreference === 'Hybrid' && vehicle.fuelTypes.includes('Petrol')) {
-      fuelFit = 75;
-    } else if (profile.fuelPreference === 'Electric' && !vehicle.fuelTypes.includes('Electric')) {
-      fuelFit = 20;
-    } else {
-      fuelFit = 40;
-    }
+  if (fuelPrefs.length > 0 && !fuelPrefs.includes("Doesn't matter")) {
+    const fuelScores = fuelPrefs.map(pref => {
+      if (vehicle.fuelTypes.includes(pref)) return 100;
+      if (pref === 'Hybrid' && vehicle.fuelTypes.includes('Petrol')) return 75;
+      if (pref === 'Electric' && !vehicle.fuelTypes.includes('Electric')) return 20;
+      return 40;
+    });
+    fuelFit = Math.max(...fuelScores);
   }
 
-  // 3. Transmission Fit Score (0 - 100)
+  // 3. Transmission Fit Score (0 - 100) — supports single or multi-select transmissions
+  const txPrefs =
+    profile.transmissionPreferences && profile.transmissionPreferences.length > 0
+      ? profile.transmissionPreferences
+      : profile.transmissionPreference !== "Doesn't matter"
+      ? [profile.transmissionPreference]
+      : [];
+
   let transmissionFit = 100;
-  if (profile.transmissionPreference !== "Doesn't matter") {
-    if (profile.transmissionPreference === 'Any Automatic') {
-      const hasAuto = vehicle.transmissions.some(t => t !== 'Manual');
-      transmissionFit = hasAuto ? 100 : 30;
-    } else {
-      const hasExact = vehicle.transmissions.includes(profile.transmissionPreference);
-      transmissionFit = hasExact ? 100 : (vehicle.transmissions.some(t => t !== 'Manual') ? 70 : 40);
-    }
+  if (txPrefs.length > 0 && !txPrefs.includes("Doesn't matter")) {
+    const txScores = txPrefs.map(pref => {
+      if (pref === 'Any Automatic') {
+        return vehicle.transmissions.some(t => t !== 'Manual') ? 100 : 30;
+      }
+      if (vehicle.transmissions.includes(pref)) return 100;
+      return vehicle.transmissions.some(t => t !== 'Manual') ? 70 : 40;
+    });
+    transmissionFit = Math.max(...txScores);
   }
 
   // 4. Environment / Usage Fit Score (City vs Highway vs Hills)
@@ -96,19 +109,24 @@ export function calculateRecommendation(vehicle: Vehicle, profile: UserProfile):
     runningCostFit = 72;
   }
 
-  // 7. Body Category Fit (0 - 100)
+  // 7. Body Category Fit (0 - 100) — supports single or multi-select body categories
+  const bodyPrefs =
+    profile.bodyPreferences && profile.bodyPreferences.length > 0
+      ? profile.bodyPreferences
+      : profile.bodyPreference && profile.bodyPreference !== "Doesn't matter"
+      ? [profile.bodyPreference]
+      : [];
+
   let bodyFit = 100;
-  if (profile.bodyPreference && profile.bodyPreference !== "Doesn't matter") {
-    if (vehicle.bodyType === profile.bodyPreference) {
-      bodyFit = 100;
-    } else if (
-      (profile.bodyPreference === 'SUV' && vehicle.bodyType === 'Compact SUV') ||
-      (profile.bodyPreference === 'Compact SUV' && vehicle.bodyType === 'SUV')
-    ) {
-      bodyFit = 75;
-    } else {
-      bodyFit = 35;
-    }
+  if (bodyPrefs.length > 0) {
+    const bodyScores = bodyPrefs.map(pref => {
+      if (vehicle.bodyType === pref) return 100;
+      if ((pref === 'SUV' && vehicle.bodyType === 'Compact SUV') || (pref === 'Compact SUV' && vehicle.bodyType === 'SUV')) {
+        return 75;
+      }
+      return 35;
+    });
+    bodyFit = Math.max(...bodyScores);
   }
 
   // 8. Important Features Fit (0 - 100)

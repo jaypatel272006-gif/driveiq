@@ -1,16 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { CARS_DATA, BRANDS, BODY_TYPES, FUEL_TYPES } from '../data/cars';
+import { useApp } from '../context/AppContext';
 import { VehicleCard } from '../components/ui/VehicleCard';
-import { Search, Filter, X, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { VehicleImage } from '../components/ui/VehicleImage';
+import { Search, Filter, X, SlidersHorizontal, Sparkles, Check, GitCompare, ArrowRight } from 'lucide-react';
 
 export const CarsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const { compareIds, toggleCompare, clearCompare } = useApp();
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
-  const [selectedBrand, setSelectedBrand] = useState(searchParams.get('brand') || 'All');
-  const [selectedBody, setSelectedBody] = useState(searchParams.get('body') || 'All');
-  const [selectedFuel, setSelectedFuel] = useState(searchParams.get('fuel') || 'All');
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
+    const b = searchParams.get('brand');
+    return b && b !== 'All' ? [b] : [];
+  });
+  const [selectedBodies, setSelectedBodies] = useState<string[]>(() => {
+    const body = searchParams.get('body');
+    return body && body !== 'All' ? [body] : [];
+  });
+  const [selectedFuels, setSelectedFuels] = useState<string[]>(() => {
+    const f = searchParams.get('fuel');
+    return f && f !== 'All' ? [f] : [];
+  });
   const [maxPrice, setMaxPrice] = useState<number>(() => {
     const p = Number(searchParams.get('maxPrice'));
     return p >= 4 && p <= 70 ? p : 70;
@@ -24,18 +36,28 @@ export const CarsPage: React.FC = () => {
   useEffect(() => {
     const body = searchParams.get('body');
     const fuel = searchParams.get('fuel');
+    const brand = searchParams.get('brand');
     const maxP = Number(searchParams.get('maxPrice'));
     const q = searchParams.get('q');
-    if (body) setSelectedBody(body);
-    if (fuel) setSelectedFuel(fuel);
+    if (body) setSelectedBodies(body === 'All' ? [] : [body]);
+    if (fuel) setSelectedFuels(fuel === 'All' ? [] : [fuel]);
+    if (brand) setSelectedBrands(brand === 'All' ? [] : [brand]);
     if (maxP >= 4 && maxP <= 70) setMaxPrice(maxP);
     if (q !== null) setSearchQuery(q);
   }, [searchParams]);
 
+  const toggleMultiOption = (
+    value: string,
+    selected: string[],
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setter(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value]);
+  };
+
   const activeFilterCount = [
-    selectedBrand !== 'All',
-    selectedBody !== 'All',
-    selectedFuel !== 'All',
+    selectedBrands.length > 0,
+    selectedBodies.length > 0,
+    selectedFuels.length > 0,
     maxPrice < 70,
     marketFilter !== 'current',
     requireSunroof,
@@ -54,9 +76,9 @@ export const CarsPage: React.FC = () => {
     ) {
       return false;
     }
-    if (selectedBrand !== 'All' && car.brand !== selectedBrand) return false;
-    if (selectedBody !== 'All' && car.bodyType !== selectedBody) return false;
-    if (selectedFuel !== 'All' && !car.fuelTypes.includes(selectedFuel as any)) return false;
+    if (selectedBrands.length > 0 && !selectedBrands.includes(car.brand)) return false;
+    if (selectedBodies.length > 0 && !selectedBodies.includes(car.bodyType)) return false;
+    if (selectedFuels.length > 0 && !selectedFuels.some(f => car.fuelTypes.includes(f as any))) return false;
     if (car.startingPriceLakhs > maxPrice) return false;
     if (requireSunroof && !car.variants.some(v => v.hasSunroof)) return false;
     if (requireADAS && !car.variants.some(v => v.hasADAS)) return false;
@@ -74,9 +96,9 @@ export const CarsPage: React.FC = () => {
 
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedBrand('All');
-    setSelectedBody('All');
-    setSelectedFuel('All');
+    setSelectedBrands([]);
+    setSelectedBodies([]);
+    setSelectedFuels([]);
     setMaxPrice(70);
     setMarketFilter('current');
     setRequireSunroof(false);
@@ -85,21 +107,30 @@ export const CarsPage: React.FC = () => {
 
   const broadenFilters = () => {
     setMaxPrice(70);
-    setSelectedBrand('All');
+    setSelectedBrands([]);
     setRequireSunroof(false);
     setRequireADAS(false);
   };
 
-  const quickCategories = ['All', 'SUV', 'Compact SUV', 'Sedan', 'Hatchback', 'MPV'];
+  const quickCategories = ['SUV', 'Compact SUV', 'Sedan', 'Hatchback', 'MPV'];
+  const brandOptions = BRANDS.filter(b => b !== 'All');
+  const bodyOptions = BODY_TYPES.filter(b => b !== 'All');
+  const fuelOptions = FUEL_TYPES.filter(f => f !== 'All');
+
+  const compareCars = compareIds
+    .map(id => CARS_DATA.find(c => c.id === id))
+    .filter(Boolean) as typeof CARS_DATA;
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 pb-28">
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-white tracking-tight">Vehicle Database & Discovery</h1>
-          <p className="text-xs text-slate-400">Filter across Indian passenger vehicles with verified specifications.</p>
+          <p className="text-xs text-slate-400">
+            Select one or more brands, body types, or fuel options at once to shortlist and compare cars.
+          </p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -123,43 +154,58 @@ export const CarsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Quick Discovery Filter Bar */}
+      {/* Multi-Select Quick Discovery Bar */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {quickCategories.map(cat => (
-          <button
-            key={cat}
-            onClick={() => setSelectedBody(cat)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all ${
-              selectedBody === cat
-                ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
-                : 'bg-[#080C14] text-slate-300 border-white/10 hover:border-cyan-500/40'
-            }`}
-          >
-            {cat === 'All' ? 'All Body Types' : cat}
-          </button>
-        ))}
         <button
-          onClick={() => setSelectedFuel(selectedFuel === 'Electric' ? 'All' : 'Electric')}
+          onClick={() => setSelectedBodies([])}
           className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all ${
-            selectedFuel === 'Electric'
+            selectedBodies.length === 0
+              ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
+              : 'bg-[#080C14] text-slate-300 border-white/10 hover:border-cyan-500/40'
+          }`}
+        >
+          All Body Types
+        </button>
+        {quickCategories.map(cat => {
+          const active = selectedBodies.includes(cat);
+          return (
+            <button
+              key={cat}
+              onClick={() => toggleMultiOption(cat, selectedBodies, setSelectedBodies)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 transition-all ${
+                active
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400'
+                  : 'bg-[#080C14] text-slate-300 border-white/10 hover:border-cyan-500/40'
+              }`}
+            >
+              {active && <Check className="w-3 h-3" />}
+              {cat}
+            </button>
+          );
+        })}
+        <button
+          onClick={() => toggleMultiOption('Electric', selectedFuels, setSelectedFuels)}
+          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 transition-all ${
+            selectedFuels.includes('Electric')
               ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
               : 'bg-[#080C14] text-emerald-300 border-emerald-500/30 hover:border-emerald-400'
           }`}
         >
-          ⚡ Electric Only
+          {selectedFuels.includes('Electric') && <Check className="w-3 h-3" />}
+          ⚡ Electric
         </button>
       </div>
 
       {/* Main Content Layout: Desktop Sidebar Filter + Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* Desktop Filter Panel */}
-        <aside className="hidden lg:block lg:col-span-3 card-level-2 p-5 space-y-6 sticky top-20">
+        {/* Desktop Multi-Select Filter Panel */}
+        <aside className="hidden lg:block lg:col-span-3 card-level-2 p-5 space-y-5 sticky top-20 max-h-[82vh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-cyan-400" />
               <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                FILTERS {activeFilterCount > 0 && `(${activeFilterCount})`}
+                MULTI-FILTERS {activeFilterCount > 0 && `(${activeFilterCount})`}
               </h2>
             </div>
             {activeFilterCount > 0 && (
@@ -173,7 +219,9 @@ export const CarsPage: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="search-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Search</label>
+            <label htmlFor="search-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              Search
+            </label>
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-3" />
               <input
@@ -187,44 +235,112 @@ export const CarsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="brand-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Brand</label>
-            <select
-              id="brand-desktop"
-              value={selectedBrand}
-              onChange={e => setSelectedBrand(e.target.value)}
-              className="input-driveiq text-xs py-2"
-            >
-              {BRANDS.map(b => <option key={b} value={b}>{b}</option>)}
-            </select>
+          {/* Multi-Select Brands */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Brands ({selectedBrands.length || 'All'})
+              </span>
+              {selectedBrands.length > 0 && (
+                <button onClick={() => setSelectedBrands([])} className="text-[10px] text-cyan-400 hover:underline">
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {brandOptions.map(b => {
+                const active = selectedBrands.includes(b);
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                      active
+                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
+                    }`}
+                  >
+                    {active && <Check className="w-3 h-3" />}
+                    {b}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="body-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Body Type</label>
-            <select
-              id="body-desktop"
-              value={selectedBody}
-              onChange={e => setSelectedBody(e.target.value)}
-              className="input-driveiq text-xs py-2"
-            >
-              {BODY_TYPES.map(b => <option key={b} value={b}>{b}</option>)}
-            </select>
+          {/* Multi-Select Body Types */}
+          <div className="space-y-2 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Body Types ({selectedBodies.length || 'All'})
+              </span>
+              {selectedBodies.length > 0 && (
+                <button onClick={() => setSelectedBodies([])} className="text-[10px] text-cyan-400 hover:underline">
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {bodyOptions.map(b => {
+                const active = selectedBodies.includes(b);
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                      active
+                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
+                    }`}
+                  >
+                    {active && <Check className="w-3 h-3" />}
+                    {b}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="fuel-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Fuel Type</label>
-            <select
-              id="fuel-desktop"
-              value={selectedFuel}
-              onChange={e => setSelectedFuel(e.target.value)}
-              className="input-driveiq text-xs py-2"
-            >
-              {FUEL_TYPES.map(f => <option key={f} value={f}>{f}</option>)}
-            </select>
+          {/* Multi-Select Fuel Types */}
+          <div className="space-y-2 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                Fuel Types ({selectedFuels.length || 'All'})
+              </span>
+              {selectedFuels.length > 0 && (
+                <button onClick={() => setSelectedFuels([])} className="text-[10px] text-cyan-400 hover:underline">
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {fuelOptions.map(f => {
+                const active = selectedFuels.includes(f);
+                return (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition-all ${
+                      active
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'bg-[#080C14] border-white/10 text-slate-300 hover:border-white/20'
+                    }`}
+                  >
+                    {active && <Check className="w-3 h-3" />}
+                    {f}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="market-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Market Status</label>
+          <div className="space-y-1.5 pt-2 border-t border-white/10">
+            <label htmlFor="market-desktop" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              Market Status
+            </label>
             <select
               id="market-desktop"
               value={marketFilter}
@@ -310,6 +426,39 @@ export const CarsPage: React.FC = () => {
             )}
           </div>
 
+          {/* Active Multi-Filter Pills */}
+          {(selectedBrands.length > 0 || selectedBodies.length > 0 || selectedFuels.length > 0) && (
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              {selectedBrands.map(b => (
+                <button
+                  key={`pill-b-${b}`}
+                  onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
+                  className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center gap-1"
+                >
+                  {b} <X className="w-3 h-3" />
+                </button>
+              ))}
+              {selectedBodies.map(b => (
+                <button
+                  key={`pill-body-${b}`}
+                  onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
+                  className="px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 flex items-center gap-1"
+                >
+                  {b} <X className="w-3 h-3" />
+                </button>
+              ))}
+              {selectedFuels.map(f => (
+                <button
+                  key={`pill-f-${f}`}
+                  onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
+                  className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center gap-1"
+                >
+                  {f} <X className="w-3 h-3" />
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Vehicles Grid */}
           {filteredCars.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -356,7 +505,53 @@ export const CarsPage: React.FC = () => {
         </section>
       </div>
 
-      {/* MOBILE BOTTOM-SHEET FILTER MODAL */}
+      {/* FLOATING COMPARE DOCK */}
+      {compareCars.length > 0 && (
+        <div className="fixed bottom-16 lg:bottom-4 left-4 right-4 z-30 max-w-4xl mx-auto">
+          <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-cyan-500/40 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <span className="text-[11px] font-mono font-bold text-cyan-400 uppercase shrink-0 flex items-center gap-1">
+                <GitCompare className="w-3.5 h-3.5" /> Compare ({compareCars.length}/3):
+              </span>
+              {compareCars.map(car => (
+                <div
+                  key={car.id}
+                  className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-white/10 shrink-0"
+                >
+                  <div className="w-7 h-5 rounded overflow-hidden">
+                    <VehicleImage src={car.images.hero || car.image} alt={car.name} />
+                  </div>
+                  <span className="text-xs font-bold text-white">{car.name}</span>
+                  <button
+                    onClick={() => toggleCompare(car.id)}
+                    aria-label={`Remove ${car.name} from compare dock`}
+                    className="text-slate-400 hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 justify-end">
+              <button
+                onClick={clearCompare}
+                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-900 border border-slate-800"
+              >
+                Clear
+              </button>
+              <Link
+                to="/compare"
+                className="btn-driveiq btn-driveiq-primary text-xs py-2 px-4 flex items-center gap-1.5"
+              >
+                Compare Now ({compareCars.length}) <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE BOTTOM-SHEET MULTI-FILTER MODAL */}
       {isMobileFilterOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-md p-0 sm:p-4">
           <div className="w-full max-w-lg card-level-3 p-6 rounded-t-3xl sm:rounded-2xl max-h-[85vh] overflow-y-auto space-y-6 animate-slide-up">
@@ -364,7 +559,7 @@ export const CarsPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Filter className="w-5 h-5 text-cyan-400" />
                 <h3 className="text-base font-bold text-white">
-                  FILTERS {activeFilterCount > 0 && `(${activeFilterCount})`}
+                  MULTI-FILTERS {activeFilterCount > 0 && `(${activeFilterCount})`}
                 </h3>
               </div>
               <button
@@ -388,37 +583,70 @@ export const CarsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Brand</label>
-                <select
-                  value={selectedBrand}
-                  onChange={e => setSelectedBrand(e.target.value)}
-                  className="input-driveiq text-xs py-2.5"
-                >
-                  {BRANDS.map(b => <option key={b} value={b}>{b}</option>)}
-                </select>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-300">Brands (Select 1 or more)</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {brandOptions.map(b => {
+                    const active = selectedBrands.includes(b);
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => toggleMultiOption(b, selectedBrands, setSelectedBrands)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 ${
+                          active ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300' : 'bg-[#080C14] border-white/10 text-slate-300'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {b}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Body Type</label>
-                <select
-                  value={selectedBody}
-                  onChange={e => setSelectedBody(e.target.value)}
-                  className="input-driveiq text-xs py-2.5"
-                >
-                  {BODY_TYPES.map(b => <option key={b} value={b}>{b}</option>)}
-                </select>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-300">Body Types (Select 1 or more)</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {bodyOptions.map(b => {
+                    const active = selectedBodies.includes(b);
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => toggleMultiOption(b, selectedBodies, setSelectedBodies)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 ${
+                          active ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300' : 'bg-[#080C14] border-white/10 text-slate-300'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {b}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-300">Fuel Type</label>
-                <select
-                  value={selectedFuel}
-                  onChange={e => setSelectedFuel(e.target.value)}
-                  className="input-driveiq text-xs py-2.5"
-                >
-                  {FUEL_TYPES.map(f => <option key={f} value={f}>{f}</option>)}
-                </select>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-300">Fuel Types (Select 1 or more)</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {fuelOptions.map(f => {
+                    const active = selectedFuels.includes(f);
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => toggleMultiOption(f, selectedFuels, setSelectedFuels)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1 ${
+                          active ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-[#080C14] border-white/10 text-slate-300'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {f}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="space-y-1">

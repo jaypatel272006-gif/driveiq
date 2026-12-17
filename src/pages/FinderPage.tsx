@@ -54,6 +54,50 @@ export const FinderPage: React.FC = () => {
     setProfileState({ ...profile, desiredFeatures: updated });
   };
 
+  const toggleBodyCategory = (cat: BodyType | "Doesn't matter") => {
+    if (cat === "Doesn't matter") {
+      setProfileState({ ...profile, bodyPreference: "Doesn't matter", bodyPreferences: [] });
+      return;
+    }
+    const current = profile.bodyPreferences || [];
+    const updated = current.includes(cat) ? current.filter(c => c !== cat) : [...current, cat];
+    setProfileState({
+      ...profile,
+      bodyPreferences: updated,
+      bodyPreference: updated.length === 0 ? "Doesn't matter" : updated[0]
+    });
+  };
+
+  const toggleFuelPreference = (fuel: FuelType) => {
+    if (fuel === "Doesn't matter") {
+      setProfileState({ ...profile, fuelPreference: "Doesn't matter", fuelPreferences: [] });
+      return;
+    }
+    const current = profile.fuelPreferences || (profile.fuelPreference !== "Doesn't matter" ? [profile.fuelPreference] : []);
+    const updated = current.includes(fuel) ? current.filter(f => f !== fuel) : [...current, fuel];
+    setProfileState({
+      ...profile,
+      fuelPreferences: updated,
+      fuelPreference: updated.length === 0 ? "Doesn't matter" : updated[0]
+    });
+  };
+
+  const toggleTransmissionPreference = (tx: TransmissionType) => {
+    if (tx === "Doesn't matter") {
+      setProfileState({ ...profile, transmissionPreference: "Doesn't matter", transmissionPreferences: [] });
+      return;
+    }
+    const current =
+      profile.transmissionPreferences ||
+      (profile.transmissionPreference !== "Doesn't matter" ? [profile.transmissionPreference] : []);
+    const updated = current.includes(tx) ? current.filter(t => t !== tx) : [...current, tx];
+    setProfileState({
+      ...profile,
+      transmissionPreferences: updated,
+      transmissionPreference: updated.length === 0 ? "Doesn't matter" : updated[0]
+    });
+  };
+
   const movePriorityUp = (index: number) => {
     if (index === 0) return;
     const updated = [...profile.priorities];
@@ -111,7 +155,7 @@ export const FinderPage: React.FC = () => {
           Find Your <span className="text-gradient-cyan">Perfect Vehicle Match</span>
         </h1>
         <p className="text-sm text-slate-400">
-          Answer 7 quick lifestyle questions. Our algorithm evaluates budget, vehicle category, running costs, safety, features, and priority weights using real dataset specs.
+          Answer 7 quick lifestyle questions. You can select one or multiple options in category, fuel, transmission, and features to compare contenders.
         </p>
       </div>
 
@@ -190,7 +234,7 @@ export const FinderPage: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 2: VEHICLE CATEGORY & FUEL */}
+          {/* STEP 2: VEHICLE CATEGORY & FUEL (MULTI-SELECT) */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -199,51 +243,75 @@ export const FinderPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">Vehicle Category & Fuel</h2>
-                  <p className="text-xs text-slate-400">Choose your preferred body style and fuel powertrain.</p>
+                  <p className="text-xs text-slate-400">Select one or more body categories and fuels to compare.</p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Vehicle Category</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                  Vehicle Category (Multi-Select)
+                </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {BODY_CATEGORY_OPTIONS.map(cat => (
-                    <button
-                      key={cat}
-                      onClick={() => setProfileState({ ...profile, bodyPreference: cat })}
-                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
-                        (profile.bodyPreference || "Doesn't matter") === cat
-                          ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
-                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                  {BODY_CATEGORY_OPTIONS.map(cat => {
+                    const selectedBodies = profile.bodyPreferences || [];
+                    const isActive =
+                      cat === "Doesn't matter"
+                        ? selectedBodies.length === 0
+                        : selectedBodies.includes(cat);
+
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => toggleBodyCategory(cat)}
+                        className={`p-3 rounded-xl text-center border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          isActive
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/20'
+                            : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                        }`}
+                      >
+                        {isActive && cat !== "Doesn't matter" && <Check className="w-3.5 h-3.5" />}
+                        {cat}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-white/10">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Fuel Preference</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                  Fuel Preference (Multi-Select)
+                </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {(['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric', "Doesn't matter"] as FuelType[]).map(f => (
-                    <button
-                      key={f}
-                      onClick={() => setProfileState({ ...profile, fuelPreference: f })}
-                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
-                        profile.fuelPreference === f
-                          ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
-                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                  {(['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric', "Doesn't matter"] as FuelType[]).map(f => {
+                    const selectedFuels =
+                      profile.fuelPreferences ||
+                      (profile.fuelPreference !== "Doesn't matter" ? [profile.fuelPreference] : []);
+                    const isActive =
+                      f === "Doesn't matter" ? selectedFuels.length === 0 : selectedFuels.includes(f);
+
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => toggleFuelPreference(f)}
+                        className={`p-3 rounded-xl text-center border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          isActive
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+                            : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                        }`}
+                      >
+                        {isActive && f !== "Doesn't matter" && <Check className="w-3.5 h-3.5" />}
+                        {f}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           )}
 
-          {/* STEP 3: TRANSMISSION & IMPORTANT FEATURES */}
+          {/* STEP 3: TRANSMISSION & IMPORTANT FEATURES (MULTI-SELECT) */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
@@ -252,32 +320,44 @@ export const FinderPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-white">Transmission & Important Features</h2>
-                  <p className="text-xs text-slate-400">Pick your gearbox preference and must-have features.</p>
+                  <p className="text-xs text-slate-400">Select one or more gearbox types and must-have features.</p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">Transmission</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                  Transmission (Multi-Select)
+                </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {(['Manual', 'Any Automatic', 'CVT', 'DCT', 'Torque Converter', "Doesn't matter"] as TransmissionType[]).map(t => (
-                    <button
-                      key={t}
-                      onClick={() => setProfileState({ ...profile, transmissionPreference: t })}
-                      className={`p-3 rounded-xl text-center border text-xs font-bold transition-all ${
-                        profile.transmissionPreference === t
-                          ? 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-500/20'
-                          : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
+                  {(['Manual', 'Any Automatic', 'CVT', 'DCT', 'Torque Converter', "Doesn't matter"] as TransmissionType[]).map(t => {
+                    const selectedTxs =
+                      profile.transmissionPreferences ||
+                      (profile.transmissionPreference !== "Doesn't matter" ? [profile.transmissionPreference] : []);
+                    const isActive =
+                      t === "Doesn't matter" ? selectedTxs.length === 0 : selectedTxs.includes(t);
+
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => toggleTransmissionPreference(t)}
+                        className={`p-3 rounded-xl text-center border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          isActive
+                            ? 'bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-500/20'
+                            : 'bg-[#080C14] border-white/10 text-slate-200 hover:border-white/20'
+                        }`}
+                      >
+                        {isActive && t !== "Doesn't matter" && <Check className="w-3.5 h-3.5" />}
+                        {t}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-white/10">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
-                  Important Features (Optional)
+                  Important Features (Multi-Select)
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {IMPORTANT_FEATURES.map(feat => {

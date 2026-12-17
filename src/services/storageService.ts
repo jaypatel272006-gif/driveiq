@@ -13,8 +13,11 @@ const KEYS = {
 export const DEFAULT_USER_PROFILE: UserProfile = {
   budgetLakhs: 15,
   bodyPreference: "Doesn't matter",
+  bodyPreferences: [],
   fuelPreference: 'Petrol',
+  fuelPreferences: ['Petrol'],
   transmissionPreference: 'Any Automatic',
+  transmissionPreferences: ['Any Automatic'],
   cityPercentage: 60,
   highwayPercentage: 40,
   hillsPercentage: 0,
@@ -86,6 +89,11 @@ export const storageService = {
     } catch {
       return ['model-creta', 'model-seltos'];
     }
+  },
+  setCompareList(carIds: string[]): string[] {
+    const updated = Array.from(new Set(carIds.map(normalizeVehicleId))).slice(0, 3);
+    localStorage.setItem(KEYS.COMPARE, JSON.stringify(updated));
+    return updated;
   },
   toggleCompare(carId: string): string[] {
     const normalized = normalizeVehicleId(carId);

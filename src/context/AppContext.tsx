@@ -18,6 +18,7 @@ interface AppContextType {
   isShortlisted: (carId: string) => boolean;
   compareIds: string[];
   toggleCompare: (carId: string) => void;
+  setCompareList: (carIds: string[]) => void;
   isInCompare: (carId: string) => boolean;
   clearCompare: () => void;
   testDrives: TestDriveEnquiry[];
@@ -111,6 +112,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(added ? `Car added to comparison (${updated.length}/3)` : 'Removed from comparison', added ? 'success' : 'info');
   };
 
+  const setCompareList = (carIds: string[]) => {
+    const updated = storageService.setCompareList(carIds);
+    setCompareIds(updated);
+    showToast(`Comparison updated (${updated.length}/3 selected)`, 'success');
+  };
+
   const isInCompare = (carId: string) => compareIds.includes(carId);
 
   const clearCompare = () => {
@@ -174,6 +181,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isShortlisted,
         compareIds,
         toggleCompare,
+        setCompareList,
         isInCompare,
         clearCompare,
         testDrives,

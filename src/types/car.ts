@@ -96,8 +96,11 @@ export type DesiredFeatureTag = 'Sunroof' | 'ADAS' | '360 Camera' | 'Ventilated 
 export interface UserProfile {
   budgetLakhs: number;
   bodyPreference?: BodyType | "Doesn't matter";
+  bodyPreferences?: BodyType[];
   fuelPreference: FuelType;
+  fuelPreferences?: FuelType[];
   transmissionPreference: TransmissionType;
+  transmissionPreferences?: TransmissionType[];
   cityPercentage: number;
   highwayPercentage: number;
   hillsPercentage: number;
