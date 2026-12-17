@@ -35,7 +35,7 @@ export function App() {
   return (
     <AppProvider>
       <InitialLoader />
-      <Router>
+      <Router basename={import.meta.env.BASE_URL}>
         <div className="driveiq-shell min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
           <Navbar />
           
