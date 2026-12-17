@@ -1,15 +1,28 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CARS_DATA } from '../data/cars';
 import { calculateEMI } from '../services/calculators';
-import { DollarSign, CheckCircle, AlertCircle, TrendingUp, PieChart as PieIcon } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 export const FinancePage: React.FC = () => {
-  const [carPriceLakhs, setCarPriceLakhs] = useState<number>(15);
+  const [searchParams] = useSearchParams();
+  const initialCarId = searchParams.get('carId');
+  const initialCar = initialCarId ? CARS_DATA.find(c => c.id === initialCarId) : undefined;
+
+  const [selectedCarId, setSelectedCarId] = useState<string>(initialCar?.id || CARS_DATA[0]?.id || '');
+  const [carPriceLakhs, setCarPriceLakhs] = useState<number>(initialCar ? Number((initialCar.startingPriceLakhs + 1.5).toFixed(1)) : 15);
   const [downPaymentPercent, setDownPaymentPercent] = useState<number>(20);
   const [interestRate, setInterestRate] = useState<number>(8.8);
   const [tenureMonths, setTenureMonths] = useState<number>(60);
   const [userMonthlyIncome, setUserMonthlyIncome] = useState<number>(120000);
+
+  useEffect(() => {
+    if (initialCar) {
+      setSelectedCarId(initialCar.id);
+      setCarPriceLakhs(Number((initialCar.startingPriceLakhs + 1.5).toFixed(1)));
+    }
+  }, [initialCarId, initialCar]);
 
   const carPriceRs = carPriceLakhs * 100000;
   const downPaymentRs = Math.round((carPriceRs * downPaymentPercent) / 100);
@@ -49,11 +62,16 @@ export const FinancePage: React.FC = () => {
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">Load Car Price Preset:</label>
             <select
-              onChange={e => e.target.value && setCarPriceLakhs(Number(e.target.value))}
+              value={selectedCarId}
+              onChange={e => {
+                const car = CARS_DATA.find(c => c.id === e.target.value);
+                setSelectedCarId(e.target.value);
+                if (car) setCarPriceLakhs(Number((car.startingPriceLakhs + 1.5).toFixed(1)));
+              }}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-bold focus:outline-none"
             >
               {CARS_DATA.map(c => (
-                <option key={c.id} value={c.startingPriceLakhs}>{c.name} (~₹{c.startingPriceLakhs}L)</option>
+                <option key={c.id} value={c.id}>{c.name} (~₹{c.startingPriceLakhs}L)</option>
               ))}
             </select>
           </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CARS_DATA } from '../data/cars';
 import { predictResaleValue } from '../services/calculators';
-import { DollarSign, TrendingDown, Info, ShieldCheck } from 'lucide-react';
+import { DollarSign, Info } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 export const ResalePage: React.FC = () => {

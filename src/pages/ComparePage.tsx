@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { CARS_DATA } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import { compareVehicles } from '../services/comparisonEngine';
-import { GitCompare, Trophy, Plus, X, Sparkles, Check, ArrowRight } from 'lucide-react';
+import { GitCompare, Trophy, Plus, X, Sparkles, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { VehicleImage } from '../components/ui/VehicleImage';
 
 export const ComparePage: React.FC = () => {
-  const { compareIds, toggleCompare, clearCompare, userProfile } = useApp();
+  const { compareIds, userProfile } = useApp();
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    compareIds.length > 0 ? compareIds : ['hyundai-creta', 'kia-seltos', 'maruti-grand-vitara']
+    compareIds.length > 0 ? compareIds : ['model-creta', 'model-seltos', 'model-grand-vitara']
   );
 
   const selectedVehicles = selectedIds.map(id => CARS_DATA.find(c => c.id === id)).filter(Boolean) as typeof CARS_DATA;
@@ -68,10 +68,18 @@ export const ComparePage: React.FC = () => {
                   <VehicleImage src={car.images.hero || car.image} alt={car.name} />
                 </div>
 
-                <div>
-                  <span className="text-[10px] font-bold text-cyan-400 uppercase font-mono">{car.brand}</span>
-                  <h3 className="text-lg font-black text-white">{car.name}</h3>
-                  <p className="text-xs text-slate-400 font-mono">₹{car.startingPriceLakhs}L – ₹{car.maxPriceLakhs}L</p>
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold text-cyan-400 uppercase font-mono">{car.brand}</span>
+                    <h3 className="text-lg font-black text-white">{car.name}</h3>
+                    <p className="text-xs text-slate-400 font-mono">₹{car.startingPriceLakhs}L – ₹{car.maxPriceLakhs}L</p>
+                  </div>
+                  <Link
+                    to={car.canonicalRoute || `/cars/${car.id}`}
+                    className="text-xs font-bold text-cyan-400 hover:underline flex items-center gap-1 shrink-0"
+                  >
+                    Specs <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
             );

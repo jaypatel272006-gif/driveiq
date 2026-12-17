@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import './App.css';
 import { AppProvider } from './context/AppContext';
 import { Navbar } from './components/layout/Navbar';
 import { MobileNav } from './components/layout/MobileNav';
@@ -35,7 +36,7 @@ export function App() {
     <AppProvider>
       <InitialLoader />
       <Router>
-        <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950">
+        <div className="driveiq-shell min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
           <Navbar />
           
           <main className="flex-1">

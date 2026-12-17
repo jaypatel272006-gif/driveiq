@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CARS_DATA } from '../data/cars';
-import { Calculator, ShieldCheck, ArrowRight, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Calculator, ShieldCheck, CheckCircle, AlertTriangle } from 'lucide-react';
 
 export const UsedCarsPage: React.FC = () => {
   const [selectedCarId, setSelectedCarId] = useState<string>(CARS_DATA[0].id);
@@ -21,9 +21,6 @@ export const UsedCarsPage: React.FC = () => {
   // 5-Year Depreciation: New car loses ~45%, Used car loses ~25% of its purchase price over 5 yrs
   const new5YrDepreciationRs = Math.round(newPriceLakhs * 100000 * 0.45);
   const used5YrDepreciationRs = Math.round(usedPriceLakhs * 100000 * 0.28);
-
-  const totalNetNewCostRs = Math.round((newPriceLakhs * 100000 * 0.12) + new5YrDepreciationRs + new5YrMaintRs);
-  const totalNetUsedCostRs = Math.round((usedPriceLakhs * 100000 * 0.08) + used5YrDepreciationRs + used5YrMaintRs);
 
   return (
     <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
@@ -159,7 +156,7 @@ export const UsedCarsPage: React.FC = () => {
           DriveIQ AI Financial Verdict
         </h3>
         <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans">
-          If your priority is **maximum financial savings**, buying a {usedAgeYears}-year-old used {car.name} saves you upfront **₹{priceSavingsLakhs} Lakhs**, while suffering lower subsequent depreciation. However, if you drive **&gt;1,500 km/month** and value zero mechanical stress with 3-year factory warranty, buying **Brand New** justifies the premium.
+          If your priority is <strong>maximum financial savings</strong>, buying a {usedAgeYears}-year-old used {car.name} saves you upfront <strong>₹{priceSavingsLakhs} Lakhs</strong>, while suffering lower subsequent depreciation. However, if you drive <strong>&gt;1,500 km/month</strong> and value zero mechanical stress with 3-year factory warranty, buying <strong>Brand New</strong> justifies the premium.
         </p>
       </div>
 

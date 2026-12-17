@@ -15,24 +15,45 @@ export function convertModelToUIVehicle(modelId: string): UIVehicle | undefined 
 
   const imgSet = getVehicleImageSet(model.id, model.heroImage);
 
-  const uiVariants: UIVariant[] = variants.map(v => ({
-    id: v.id,
-    name: v.name,
-    priceLakhs: v.price.exShowroomPriceLakhs,
-    fuel: v.fuelType,
-    transmission: v.transmission,
-    mileageKmpl: v.specifications.claimedMileageKmpl || v.specifications.claimedRangeKm || 16,
-    powerBhp: v.specifications.powerBhp,
-    torqueNm: v.specifications.torqueNm,
-    keyFeatures: ['Automatic Climate Control', 'Touchscreen Infotainment', 'LED Headlamps'],
-    hasSunroof: true,
-    hasADAS: safety.hasADAS,
-    hasVentilatedSeats: true,
-    has360Camera: safety.camera360,
-    hasWirelessCharger: true,
-    hasAutoAC: true,
-    airbagCount: safety.airbagCount
-  }));
+  const uiVariants: UIVariant[] = variants.map((v, idx) => {
+    const isEntry = idx === 0 && variants.length > 1;
+    const isTop = idx === variants.length - 1;
+    const hasSunroof = !isEntry && (model.startingPriceLakhs >= 6 || isTop);
+    const hasADAS = safety.hasADAS ? !isEntry : (isTop && model.endingPriceLakhs >= 13);
+    const hasVentilatedSeats = isTop && model.endingPriceLakhs >= 11;
+    const has360Camera = safety.camera360 ? !isEntry : (isTop && model.endingPriceLakhs >= 10);
+    const hasWirelessCharger = !isEntry;
+    const hasAutoAC = !isEntry || model.startingPriceLakhs >= 8;
+
+    const keyFeatures = [
+      hasAutoAC ? 'Automatic Climate Control' : 'Manual AC with Heater',
+      'Touchscreen Infotainment',
+      hasSunroof ? 'Panoramic / Electric Sunroof' : 'Projector Headlamps',
+      ...(hasADAS ? ['Level-2 ADAS Suite'] : []),
+      ...(has360Camera ? ['360 Surround View Camera'] : []),
+      ...(hasVentilatedSeats ? ['Ventilated Front Seats'] : []),
+      `${safety.airbagCount} Airbags Standard`
+    ];
+
+    return {
+      id: v.id,
+      name: v.name,
+      priceLakhs: v.price.exShowroomPriceLakhs,
+      fuel: v.fuelType,
+      transmission: v.transmission,
+      mileageKmpl: v.specifications.claimedMileageKmpl || v.specifications.claimedRangeKm || 16,
+      powerBhp: v.specifications.powerBhp,
+      torqueNm: v.specifications.torqueNm,
+      keyFeatures,
+      hasSunroof,
+      hasADAS,
+      hasVentilatedSeats,
+      has360Camera,
+      hasWirelessCharger,
+      hasAutoAC,
+      airbagCount: safety.airbagCount
+    };
+  });
 
   return {
     id: model.id,

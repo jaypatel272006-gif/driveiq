@@ -18,7 +18,7 @@ export function generateAIAdvisorResponse(
 
   // Query Parsing & Deterministic Intent Engine
   if (q.includes('creta') && q.includes('seltos')) {
-    suggestedCarIds.push('hyundai-creta', 'kia-seltos');
+    suggestedCarIds.push('model-creta', 'model-seltos');
     return {
       responseText: `**Creta vs Seltos Comparison:**
 Both SUVs share the same platform and engine options, but differ significantly in tuning and feature packaging:
@@ -31,7 +31,7 @@ Both SUVs share the same platform and engine options, but differ significantly i
   }
 
   if (q.includes('ev') || q.includes('electric')) {
-    suggestedCarIds.push('tata-nexon-ev', 'tata-curvv-ev');
+    suggestedCarIds.push('model-nexon-ev', 'model-curvv-ev');
     return {
       responseText: `**EV Viability Analysis:**
 - For driving **1,000–2,000 km/month**, an EV saves you **₹6,000–₹12,000 per month** in fuel compared to a Petrol SUV.
@@ -44,7 +44,7 @@ Both SUVs share the same platform and engine options, but differ significantly i
   }
 
   if (q.includes('15') || q.includes('15 lakh') || q.includes('under 15')) {
-    const under15Cars = CARS_DATA.filter(c => c.startingPriceLakhs <= 15);
+    const under15Cars = CARS_DATA.filter(c => c.startingPriceLakhs <= 15).slice(0, 4);
     under15Cars.forEach(c => suggestedCarIds.push(c.id));
 
     return {
@@ -58,7 +58,7 @@ Both SUVs share the same platform and engine options, but differ significantly i
   }
 
   if (q.includes('variant') || q.includes('adas') || q.includes('sunroof')) {
-    suggestedCarIds.push('hyundai-creta', 'mahindra-xuv700', 'honda-city');
+    suggestedCarIds.push('model-creta', 'model-xuv700', 'model-city');
     return {
       responseText: `**Variant Selection Advice:**
 - If you specifically want **Level-2 ADAS without compromising safety**:
@@ -71,8 +71,10 @@ Use our **Variant Finder Tool** (/variants) to check exact feature inclusions pe
   }
 
   // Fallback response using active user profile context
-  const topMatchCars = CARS_DATA.slice(0, 3);
-  topMatchCars.forEach(c => suggestedCarIds.push(c.id));
+  const topMatchCars = ['model-creta', 'model-nexon-ev', 'model-grand-vitara'];
+  topMatchCars.forEach(id => {
+    if (CARS_DATA.some(c => c.id === id)) suggestedCarIds.push(id);
+  });
 
   const budgetStr = userProfile ? `₹${userProfile.budgetLakhs} Lakhs` : '₹15 Lakhs';
   const fuelStr = userProfile ? userProfile.fuelPreference : 'Petrol';

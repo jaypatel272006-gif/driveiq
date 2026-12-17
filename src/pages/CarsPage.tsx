@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { CARS_DATA, BRANDS, BODY_TYPES, FUEL_TYPES } from '../data/cars';
 import { VehicleCard } from '../components/ui/VehicleCard';
-import { SkeletonCard } from '../components/ui/SkeletonCard';
-import { Search, Filter, RefreshCw, X, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Search, Filter, X, SlidersHorizontal, Sparkles } from 'lucide-react';
 
 export const CarsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -14,7 +13,6 @@ export const CarsPage: React.FC = () => {
   const [requireSunroof, setRequireSunroof] = useState(false);
   const [requireADAS, setRequireADAS] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
   const [sortBy, setSortBy] = useState<'priceAsc' | 'priceDesc' | 'safety' | 'resale' | 'maintenance'>('safety');
 
@@ -181,6 +179,21 @@ export const CarsPage: React.FC = () => {
             </select>
           </div>
 
+          {/* Market Status Filter */}
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Market Status</label>
+            <select
+              value={marketFilter}
+              onChange={e => setMarketFilter(e.target.value)}
+              className="input-driveiq text-xs py-2"
+            >
+              <option value="current">Current Models</option>
+              <option value="upcoming">Upcoming Launches</option>
+              <option value="discontinued">Discontinued</option>
+              <option value="all">All Models</option>
+            </select>
+          </div>
+
           {/* Max Price Range Slider */}
           <div className="space-y-1.5 font-tech-mono">
             <div className="flex justify-between text-[11px] text-slate-300">
@@ -232,7 +245,7 @@ export const CarsPage: React.FC = () => {
               <span>SORT ENGINE:</span>
               <select
                 value={sortBy}
-                onChange={e => setSortBy(e.target.value as any)}
+                onChange={e => setSortBy(e.target.value as 'priceAsc' | 'priceDesc' | 'safety' | 'resale' | 'maintenance')}
                 className="bg-[#080C14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-medium"
               >
                 <option value="safety">Highest Safety Rating 🏆</option>
@@ -253,14 +266,8 @@ export const CarsPage: React.FC = () => {
             )}
           </div>
 
-          {/* Vehicles Grid or Skeleton */}
-          {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <SkeletonCard />
-              <SkeletonCard />
-              <SkeletonCard />
-            </div>
-          ) : filteredCars.length > 0 ? (
+          {/* Vehicles Grid */}
+          {filteredCars.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredCars.map(car => (
                 <VehicleCard key={car.id} vehicle={car} />

@@ -1,7 +1,6 @@
 import { BRANDS_DB } from './brands';
 import { MODELS_DB } from './models';
 import { VARIANTS_DB } from './variants';
-import { FEATURES_DB } from './features';
 import { VARIANT_FEATURES_DB } from './variantFeatures';
 import { SAFETY_PROFILES_DB } from './safetyProfiles';
 import { OWNERSHIP_PROFILES_DB } from './ownershipProfiles';
@@ -28,6 +27,105 @@ export interface DatabaseHealthReport {
     duplicateSlugsCount: number;
     errors: string[];
   };
+}
+
+function buildDefaultVariantsForModel(model: VehicleModel): Variant[] {
+  const isEV = model.availableFuelTypes.includes('Electric');
+  const primaryFuel = model.availableFuelTypes[0] || 'Petrol';
+  const secondaryFuel = model.availableFuelTypes[1] || primaryFuel;
+  const manualOrBaseTx = model.availableTransmissions[0] || (isEV ? 'Single Speed' : 'Manual');
+  const autoOrTopTx = model.availableTransmissions.find(t => t !== 'Manual') || manualOrBaseTx;
+
+  const basePrice = Number(model.startingPriceLakhs.toFixed(2));
+  const topPrice = Number(Math.max(basePrice, model.endingPriceLakhs).toFixed(2));
+  const midPrice = Number(((basePrice + topPrice) / 2).toFixed(2));
+
+  const isCompact = model.bodyType === 'Hatchback' || model.bodyType === 'Compact SUV';
+  const basePower = isEV ? 129 : isCompact ? 89 : 115;
+  const topPower = isEV ? 165 : isCompact ? 118 : 160;
+  const baseTorque = isEV ? 215 : isCompact ? 113 : 145;
+  const topTorque = isEV ? 260 : isCompact ? 172 : 250;
+  const mileage = isEV ? null : primaryFuel === 'CNG' ? 25.5 : primaryFuel === 'Hybrid' ? 24.5 : primaryFuel === 'Diesel' ? 20.5 : isCompact ? 19.8 : 16.8;
+  const rangeKm = isEV ? (basePrice > 30 ? 550 : 380) : null;
+
+  const tiers = [
+    {
+      suffix: 'Base',
+      price: basePrice,
+      fuel: primaryFuel,
+      tx: manualOrBaseTx,
+      power: basePower,
+      torque: baseTorque,
+      range: rangeKm
+    },
+    {
+      suffix: 'Mid',
+      price: midPrice,
+      fuel: primaryFuel,
+      tx: autoOrTopTx,
+      power: Math.round((basePower + topPower) / 2),
+      torque: Math.round((baseTorque + topTorque) / 2),
+      range: rangeKm ? rangeKm + 40 : null
+    },
+    {
+      suffix: 'Top',
+      price: topPrice,
+      fuel: secondaryFuel,
+      tx: autoOrTopTx,
+      power: topPower,
+      torque: topTorque,
+      range: rangeKm ? rangeKm + 90 : null
+    }
+  ];
+
+  return tiers.map((tier, idx) => {
+    const onRoad = Number((tier.price * 1.14).toFixed(2));
+    const slug = slugify(`${model.slug}-${tier.suffix}-${tier.tx}`);
+    return {
+      id: `var-${model.slug}-${tier.suffix.toLowerCase()}`,
+      modelId: model.id,
+      name: `${model.name} ${tier.suffix} ${tier.fuel} ${tier.tx}`,
+      slug,
+      price: {
+        exShowroomPriceLakhs: tier.price,
+        estimatedOnRoadPriceLakhs: onRoad,
+        insuranceEstRs: Math.round(tier.price * 2800),
+        registrationEstRs: Math.round(tier.price * 9500),
+        taxesEstRs: Math.round(tier.price * 1200),
+        optionalAccessoriesEstRs: 12000,
+        priceStatus: 'ESTIMATED'
+      },
+      fuelType: tier.fuel,
+      transmission: tier.tx,
+      specifications: {
+        lengthMm: isCompact ? 3995 : 4350,
+        widthMm: isCompact ? 1760 : 1810,
+        heightMm: model.bodyType === 'Sedan' ? 1480 : 1640,
+        wheelbaseMm: isCompact ? 2500 : 2650,
+        groundClearanceMm: model.bodyType === 'Sedan' ? 165 : 195,
+        kerbWeightKg: isCompact ? 1050 : 1380,
+        seatingCapacity: model.seatingCapacity,
+        bootSpaceLiters: model.bodyType === 'Hatchback' ? 318 : model.bodyType === 'Sedan' ? 495 : 433,
+        fuelTankCapacityLiters: isEV ? null : 45,
+        powerBhp: tier.power,
+        torqueNm: tier.torque,
+        acceleration0To100Sec: Number((12.5 - idx * 1.1).toFixed(1)),
+        topSpeedKmph: isEV ? 150 : 175,
+        claimedMileageKmpl: mileage,
+        claimedRangeKm: tier.range,
+        realWorldRangeKm: tier.range ? Math.round(tier.range * 0.78) : null,
+        batteryCapacityKwh: isEV ? (basePrice > 30 ? 68 : 42 + idx * 6) : null,
+        chargingTimeHours: isEV ? 6.5 : null,
+        fastChargingSupport: isEV,
+        homeChargingCostPerKm: isEV ? 1.1 : null,
+        engineDisplacementCc: isEV ? null : (tier.price > 15 ? 1498 : 1197),
+        cylinderCount: isEV ? null : 4
+      },
+      warrantyYears: 3,
+      warrantyKm: 100000,
+      active: true
+    };
+  });
 }
 
 export const vehicleDb = {
@@ -108,14 +206,18 @@ export const vehicleDb = {
 
   // Variant Queries
   getVariantsByModelId(modelId: string): Variant[] {
-    return VARIANTS_DB.filter(v => v.modelId === modelId && v.active);
+    const explicit = VARIANTS_DB.filter(v => v.modelId === modelId && v.active);
+    if (explicit.length > 0) return explicit;
+    const model = this.getModelById(modelId);
+    return model ? buildDefaultVariantsForModel(model) : [];
   },
 
   getVariantBySlug(brandSlug: string, modelSlug: string, variantSlug: string): { model: VehicleModel; variant: Variant } | undefined {
     const model = this.getModelBySlug(brandSlug, modelSlug);
     if (!model) return undefined;
     const normVar = slugify(variantSlug);
-    const variant = VARIANTS_DB.find(v => v.modelId === model.id && (slugify(v.slug) === normVar || slugify(v.name) === normVar));
+    const modelVariants = this.getVariantsByModelId(model.id);
+    const variant = modelVariants.find(v => slugify(v.slug) === normVar || slugify(v.name) === normVar || slugify(v.id) === normVar);
     if (!variant) return undefined;
     return { model, variant };
   },

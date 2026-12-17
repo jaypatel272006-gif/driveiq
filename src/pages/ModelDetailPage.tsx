@@ -1,36 +1,37 @@
-import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { vehicleDb } from '../data/db/vehicleDatabase';
 import { useApp } from '../context/AppContext';
-import { ScoreRing } from '../components/ui/ScoreRing';
 import {
   ChevronRight,
-  Shield,
-  Fuel,
   Gauge,
   Sliders,
   Calculator,
   GitCompare,
   Bookmark,
-  CheckCircle,
-  XCircle,
-  Zap,
-  Info,
-  DollarSign,
-  BatteryCharging,
-  Cpu
+  Shield,
+  DollarSign
 } from 'lucide-react';
 
 import { VehicleGallery } from '../components/ui/VehicleGallery';
 
 export const ModelDetailPage: React.FC = () => {
   const { brandSlug, modelSlug } = useParams<{ brandSlug: string; modelSlug: string }>();
-  const navigate = useNavigate();
   const { toggleShortlist, isShortlisted, toggleCompare, isInCompare, openTestDriveModal } = useApp();
 
   const modelData = vehicleDb.getModelBySlug(brandSlug || '', modelSlug || '');
-  
-  if (!modelData) {
+  const complete = modelData ? vehicleDb.getCompleteVehicleDataByModelId(modelData.id) : undefined;
+  const variants = complete?.variants ?? [];
+
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(variants[0]?.id || '');
+
+  useEffect(() => {
+    if (variants[0]?.id && !variants.some(v => v.id === selectedVariantId)) {
+      setSelectedVariantId(variants[0].id);
+    }
+  }, [modelData?.id, variants, selectedVariantId]);
+
+  if (!modelData || !complete) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-4 space-y-4">
         <h2 className="text-2xl font-bold text-white">Vehicle Model Not Found</h2>
@@ -42,15 +43,11 @@ export const ModelDetailPage: React.FC = () => {
     );
   }
 
-  const complete = vehicleDb.getCompleteVehicleDataByModelId(modelData.id)!;
-  const { brand, model, variants, safety, scores, ownership, resale } = complete;
-
-  const [selectedVariantId, setSelectedVariantId] = useState<string>(variants[0]?.id || '');
+  const { brand, model, safety, scores, ownership, resale } = complete;
   const activeVariant = variants.find(v => v.id === selectedVariantId) || variants[0];
 
   const isSaved = isShortlisted(model.id);
   const isCompared = isInCompare(model.id);
-
   const isEV = model.availableFuelTypes.includes('Electric');
 
   // Convert gallery strings into VehicleImageSet
@@ -126,6 +123,36 @@ export const ModelDetailPage: React.FC = () => {
               <Bookmark className="w-4 h-4 fill-current" />
               {isSaved ? 'Saved in Garage' : 'Save to Garage'}
             </button>
+          </div>
+
+          {/* Secondary Utility Links */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-3 border-t border-slate-800">
+            <button
+              onClick={() => toggleCompare(model.id)}
+              className={`font-semibold flex items-center gap-1 ${
+                isCompared ? 'text-cyan-400' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <GitCompare className="w-4 h-4" /> {isCompared ? 'In Compare List' : 'Add to Compare'}
+            </button>
+            <div className="flex items-center gap-3">
+              <Link to={`/variants?carId=${model.id}`} className="text-emerald-400 font-bold hover:underline flex items-center gap-1">
+                <Sliders className="w-3.5 h-3.5" /> Variants
+              </Link>
+              <Link to={`/finance?carId=${model.id}`} className="text-amber-400 font-bold hover:underline flex items-center gap-1">
+                <DollarSign className="w-3.5 h-3.5" /> EMI
+              </Link>
+              <Link to={`/ownership?carId=${model.id}`} className="text-cyan-400 font-bold hover:underline flex items-center gap-1">
+                <Calculator className="w-3.5 h-3.5" /> TCO
+              </Link>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between text-[11px] font-mono">
+            <span className="text-slate-400 flex items-center gap-1.5">
+              <Shield className="w-3.5 h-3.5 text-blue-400" /> {safety.airbagCount} Airbags • {safety.ncapTestingAgency || 'Standard Safety'}
+            </span>
+            <span className="text-emerald-400 font-bold">{safety.hasADAS ? 'ADAS L2' : 'ESC + ABS'}</span>
           </div>
 
         </div>

@@ -23,6 +23,20 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   priorities: ['Safety', 'Mileage', 'Comfort', 'Features', 'Reliability', 'Resale']
 };
 
+const LEGACY_ID_MAP: Record<string, string> = {
+  'hyundai-creta': 'model-creta',
+  'kia-seltos': 'model-seltos',
+  'tata-nexon-ev': 'model-nexon-ev',
+  'tata-curvv-ev': 'model-curvv-ev',
+  'mahindra-xuv700': 'model-xuv700',
+  'honda-city': 'model-city',
+  'maruti-grand-vitara': 'model-grand-vitara'
+};
+
+function normalizeVehicleId(id: string): string {
+  return LEGACY_ID_MAP[id] || id;
+}
+
 export const storageService = {
   getTheme(): 'dark' | 'light' {
     const val = localStorage.getItem(KEYS.THEME);
@@ -47,15 +61,17 @@ export const storageService = {
   getShortlist(): string[] {
     try {
       const val = localStorage.getItem(KEYS.SHORTLIST);
-      return val ? JSON.parse(val) : ['hyundai-creta', 'tata-nexon-ev'];
+      const parsed: string[] = val ? JSON.parse(val) : ['model-creta', 'model-nexon-ev'];
+      return Array.from(new Set(parsed.map(normalizeVehicleId)));
     } catch {
-      return ['hyundai-creta', 'tata-nexon-ev'];
+      return ['model-creta', 'model-nexon-ev'];
     }
   },
   toggleShortlist(carId: string): string[] {
+    const normalized = normalizeVehicleId(carId);
     const list = this.getShortlist();
-    const exists = list.includes(carId);
-    const updated = exists ? list.filter(id => id !== carId) : [...list, carId];
+    const exists = list.includes(normalized);
+    const updated = exists ? list.filter(id => id !== normalized) : [...list, normalized];
     localStorage.setItem(KEYS.SHORTLIST, JSON.stringify(updated));
     return updated;
   },
@@ -63,25 +79,26 @@ export const storageService = {
   getCompareList(): string[] {
     try {
       const val = localStorage.getItem(KEYS.COMPARE);
-      return val ? JSON.parse(val) : ['hyundai-creta', 'kia-seltos'];
+      const parsed: string[] = val ? JSON.parse(val) : ['model-creta', 'model-seltos'];
+      return Array.from(new Set(parsed.map(normalizeVehicleId)));
     } catch {
-      return ['hyundai-creta', 'kia-seltos'];
+      return ['model-creta', 'model-seltos'];
     }
   },
   toggleCompare(carId: string): string[] {
+    const normalized = normalizeVehicleId(carId);
     const list = this.getCompareList();
-    if (list.includes(carId)) {
-      const updated = list.filter(id => id !== carId);
+    if (list.includes(normalized)) {
+      const updated = list.filter(id => id !== normalized);
       localStorage.setItem(KEYS.COMPARE, JSON.stringify(updated));
       return updated;
     } else {
       if (list.length >= 3) {
-        // limit 3
-        const updated = [...list.slice(1), carId];
+        const updated = [...list.slice(1), normalized];
         localStorage.setItem(KEYS.COMPARE, JSON.stringify(updated));
         return updated;
       }
-      const updated = [...list, carId];
+      const updated = [...list, normalized];
       localStorage.setItem(KEYS.COMPARE, JSON.stringify(updated));
       return updated;
     }
@@ -106,6 +123,12 @@ export const storageService = {
     const updated = [newEnquiry, ...list];
     localStorage.setItem(KEYS.TEST_DRIVES, JSON.stringify(updated));
     return newEnquiry;
+  },
+  updateTestDriveStatus(id: string, status: TestDriveEnquiry['status']): TestDriveEnquiry[] {
+    const list = this.getTestDrives();
+    const updated = list.map(td => (td.id === id ? { ...td, status } : td));
+    localStorage.setItem(KEYS.TEST_DRIVES, JSON.stringify(updated));
+    return updated;
   },
 
   getPurchaseStage(): string {

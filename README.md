@@ -1,33 +1,50 @@
-# React + TypeScript + Vite
+# DriveIQ — Automotive Intelligence OS
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+DriveIQ is a complete **React + HTML + CSS** automotive discovery, comparison, total-cost-of-ownership (TCO), finance/EMI, safety, and variant-matching web application built with **Vite** and **Tailwind CSS**.
 
-Currently, two official plugins are available:
+## Quick Start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+# Install dependencies
+npm install
 
-## React Compiler
+# Start development server
+npm run dev
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+# Build production bundle (TypeScript + Vite)
+npm run build
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Run linter
+npm run lint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
-"# driveiq-car" 
+## Project Structure (Easy to Customize)
+
+- **`index.html`** — Root HTML document, page `<title>`, Google Fonts (`Inter` & `JetBrains Mono`), and root mount node (`#root`).
+- **`src/index.css`** — Central CSS design tokens (`--bg-primary`, `--accent-cyan`, `--text-primary`, Dark & Light theme variables), card hierarchy (`.glass-panel`, `.glass-card`, `.card-level-1/2/3`), buttons (`.btn-driveiq-*`), and inputs (`.input-driveiq`).
+- **`src/App.css`** — Custom application-level CSS helpers and layout classes.
+- **`src/App.tsx`** — Main router connecting all pages, persistent Navbar, Footer, MobileNav, AI Advisor Drawer, Command Search (`Cmd/Ctrl + K`), and Test Drive Modal.
+- **`src/data/vehicles.ts`** — Central vehicle image dictionary (`VEHICLE_IMAGES_CONFIG`). Edit any car image URL here to update it everywhere.
+- **`src/data/db/`** — Modular vehicle database (`brands.ts`, `models.ts`, `variants.ts`, `safetyProfiles.ts`, `ownershipProfiles.ts`, `resaleProfiles.ts`, `driveiqScores.ts`, `vehicleDatabase.ts`).
+- **`src/pages/`** — Individual React page components:
+  - `HomePage.tsx` (`/`)
+  - `FinderPage.tsx` (`/find-my-car`)
+  - `CarsPage.tsx` (`/cars`)
+  - `ModelDetailPage.tsx` (`/cars/:brandSlug/:modelSlug`)
+  - `VariantDetailPage.tsx` (`/cars/:brandSlug/:modelSlug/:variantSlug`)
+  - `ComparePage.tsx` (`/compare`)
+  - `VariantsPage.tsx` (`/variants`)
+  - `EVHubPage.tsx` (`/ev`)
+  - `UsedCarsPage.tsx` (`/used`)
+  - `FinancePage.tsx` (`/finance`)
+  - `OwnershipPage.tsx` (`/ownership`)
+  - `SafetyPage.tsx` (`/safety`)
+  - `ResalePage.tsx` (`/resale`)
+  - `GaragePage.tsx` (`/garage`)
+  - `AdminPage.tsx` (`/admin`), `AdminImagePage.tsx` (`/admin/vehicle-images`), `DatabaseHealthPage.tsx` (`/admin/database-health`)
+
+## How to Modify Easily
+
+1. **Change Colors, Fonts, or Light/Dark Theme**: Edit the CSS custom properties at the top of `src/index.css` (`:root` for Dark Mode and `html.light` for Light Mode).
+2. **Change Text, Layout, or Sections**: Edit the JSX (HTML-like syntax) inside any file under `src/pages/` or `src/components/`.
+3. **Add or Edit Cars & Photos**: Update `src/data/db/models.ts` and `src/data/vehicles.ts`, or use the built-in `/admin` and `/admin/vehicle-images` portals.

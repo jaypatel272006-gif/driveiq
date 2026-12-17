@@ -6,10 +6,8 @@ import { ScoreRing } from '../components/ui/ScoreRing';
 import {
   Sliders,
   Sparkles,
-  GitCompare,
   Calculator,
   ShieldCheck,
-  Zap,
   ArrowRight,
   Car,
   Bot,
@@ -25,8 +23,16 @@ import { VehicleCard } from '../components/ui/VehicleCard';
 export const HomePage: React.FC = () => {
   const { setIsAIAdvisorOpen, openTestDriveModal } = useApp();
 
-  const heroCar = CARS_DATA[0]; // Creta
-  const popularCars = CARS_DATA.slice(0, 6);
+  const heroCar = CARS_DATA.find(c => c.id === 'model-creta') || CARS_DATA[0];
+  const popularCars = [
+    CARS_DATA.find(c => c.id === 'model-creta'),
+    CARS_DATA.find(c => c.id === 'model-nexon-ev'),
+    CARS_DATA.find(c => c.id === 'model-xuv700'),
+    CARS_DATA.find(c => c.id === 'model-swift'),
+    CARS_DATA.find(c => c.id === 'model-seltos'),
+    CARS_DATA.find(c => c.id === 'model-grand-vitara'),
+  ].filter(Boolean) as typeof CARS_DATA;
+  const featuredCars = popularCars.length >= 6 ? popularCars : CARS_DATA.slice(0, 6);
 
   return (
     <div className="space-y-20 pb-16">
@@ -120,13 +126,13 @@ export const HomePage: React.FC = () => {
                 <ScoreRing score={94} size={52} strokeWidth={5} color="#10b981" />
               </div>
 
-              <div className="w-full h-48 rounded-xl overflow-hidden border border-white/10 shadow-xl bg-[#05070D]">
+              <Link to={heroCar.canonicalRoute || `/cars/${heroCar.id}`} className="block w-full h-48 rounded-xl overflow-hidden border border-white/10 shadow-xl bg-[#05070D]">
                 <VehicleImage
                   src={heroCar.images.hero || heroCar.image}
                   alt={heroCar.name}
                   loading="eager"
                 />
-              </div>
+              </Link>
 
               <div>
                 <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider font-mono">{heroCar.brand}</span>
@@ -140,15 +146,15 @@ export const HomePage: React.FC = () => {
               <div className="p-3.5 rounded-xl bg-[#05070D]/90 border border-white/10 text-xs text-slate-300 space-y-1.5 font-tech-mono">
                 <div className="flex items-center gap-1.5 text-emerald-400">
                   <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>Fits target ₹15L budget & city traffic split</span>
+                  <span>Fits target ₹{Math.round(heroCar.startingPriceLakhs + 4)}L budget & city/highway split</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-cyan-400">
                   <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>Low maintenance (~₹12.5k/yr) & high resale</span>
+                  <span>Low maintenance (~₹{(heroCar.annualMaintenanceEstRs / 1000).toFixed(1)}k/yr) & {heroCar.resaleValue5YrPercent}% resale</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-blue-400">
                   <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>5-Star safety rating & 190mm ground clearance</span>
+                  <span>{heroCar.safetyScore}/100 safety score & {heroCar.groundClearanceMm}mm ground clearance</span>
                 </div>
               </div>
 
@@ -251,7 +257,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {popularCars.map(car => (
+          {featuredCars.map(car => (
             <VehicleCard key={car.id} vehicle={car} />
           ))}
         </div>

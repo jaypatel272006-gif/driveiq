@@ -571,7 +571,7 @@ export const MODELS_DB: VehicleModel[] = [
     dataStatus: 'verified'
   },
   {
-    id: 'model-xuv7x0',
+    id: 'model-xuv700',
     brandId: 'brand-mahindra',
     name: 'XUV700',
     slug: 'xuv700',
@@ -664,7 +664,24 @@ export const MODELS_DB: VehicleModel[] = [
     active: true,
     dataStatus: 'verified'
   },
- 
+  {
+    id: 'model-creta',
+    brandId: 'brand-hyundai',
+    name: 'Creta',
+    slug: 'creta',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'India’s benchmark mid-size SUV offering plush ride comfort, Level-2 ADAS, panoramic sunroof, ventilated seats, and refined petrol/diesel engines.',
+    startingPriceLakhs: 11.00,
+    endingPriceLakhs: 20.15,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Petrol', 'Diesel'],
+    availableTransmissions: ['Manual', 'CVT', 'DCT', 'Torque Converter'],
+    heroImage: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/106815/creta-exterior-right-front-three-quarter-6.png?isig=0&q=80&q=80',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
   {
     id: 'model-verna',
     brandId: 'brand-hyundai',
@@ -742,7 +759,7 @@ export const MODELS_DB: VehicleModel[] = [
     dataStatus: 'verified'
   },
   {
-    id: 'model-carens clavis',
+    id: 'model-carens',
     brandId: 'brand-kia',
     name: 'Carens',
     slug: 'carens',

@@ -1,7 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { CARS_DATA } from '../data/cars';
-import { ShieldCheck, CheckCircle, Info, Lock, Zap } from 'lucide-react';
+import { ShieldCheck, CheckCircle, Lock, ArrowRight } from 'lucide-react';
 import { ScoreRing } from '../components/ui/ScoreRing';
+import { VehicleImage } from '../components/ui/VehicleImage';
 
 export const SafetyPage: React.FC = () => {
   const sortedSafetyCars = [...CARS_DATA].sort((a, b) => b.safetyScore - a.safetyScore);
@@ -21,7 +23,7 @@ export const SafetyPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono uppercase tracking-wider">
           <ShieldCheck className="w-3.5 h-3.5" /> Safety Intelligence Dashboard
         </div>
-        <h1 className="text-3xl font-black text-white tracking-tight">Vehicle Safety & Crash Rating Ratings</h1>
+        <h1 className="text-3xl font-black text-white tracking-tight">Vehicle Safety & Crash Ratings</h1>
         <p className="text-xs text-slate-400 max-w-2xl">
           Verified GNCAP & Bharat NCAP crash protection scores, airbag standards, structural integrity assessments, and ADAS active safety technologies.
         </p>
@@ -58,7 +60,9 @@ export const SafetyPage: React.FC = () => {
                 <ScoreRing score={car.safetyScore} size={60} strokeWidth={6} color="#3b82f6" label="Safety" />
               </div>
 
-              <img src={car.image} alt={car.name} className="w-full h-40 object-cover rounded-2xl" />
+              <div className="w-full h-44 rounded-2xl overflow-hidden border border-slate-800">
+                <VehicleImage src={car.images.hero || car.image} alt={car.name} />
+              </div>
 
               {/* Safety Features Breakdown Grid */}
               <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -78,6 +82,15 @@ export const SafetyPage: React.FC = () => {
                   <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>ISOFIX Child Mounts</span>
                 </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-800 flex justify-end">
+                <Link
+                  to={car.canonicalRoute || `/cars/${car.id}`}
+                  className="text-xs font-bold text-cyan-400 hover:underline flex items-center gap-1"
+                >
+                  Inspect Full Safety & Specs <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
 
             </div>

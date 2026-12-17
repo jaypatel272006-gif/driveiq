@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import { CARS_DATA } from '../data/cars';
 import { matchVehicleVariant, DesiredFeatureSelection } from '../services/variantMatcher';
-import { Sliders, Check, X, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Sliders, Check, X } from 'lucide-react';
 
 export const VariantsPage: React.FC = () => {
-  const [selectedCarId, setSelectedCarId] = useState<string>(CARS_DATA[0].id);
+  const [searchParams] = useSearchParams();
+  const initialCarId = searchParams.get('carId');
+  const [selectedCarId, setSelectedCarId] = useState<string>(
+    initialCarId && CARS_DATA.some(c => c.id === initialCarId) ? initialCarId : CARS_DATA[0].id
+  );
   const [desires, setDesires] = useState<DesiredFeatureSelection>({
     sunroof: true,
     adas: false,
@@ -16,6 +20,16 @@ export const VariantsPage: React.FC = () => {
     automatic: true
   });
   const [targetBudget, setTargetBudget] = useState<number>(16);
+
+  useEffect(() => {
+    if (initialCarId && CARS_DATA.some(c => c.id === initialCarId)) {
+      setSelectedCarId(initialCarId);
+      const matched = CARS_DATA.find(c => c.id === initialCarId);
+      if (matched) {
+        setTargetBudget(Math.min(35, Math.max(8, Math.ceil(matched.maxPriceLakhs))));
+      }
+    }
+  }, [initialCarId]);
 
   const car = CARS_DATA.find(c => c.id === selectedCarId) || CARS_DATA[0];
   const matchResult = matchVehicleVariant(car, desires, targetBudget);

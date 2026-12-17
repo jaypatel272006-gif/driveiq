@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, TestDriveEnquiry } from '../types/car';
-import { storageService, DEFAULT_USER_PROFILE } from '../services/storageService';
+import { storageService } from '../services/storageService';
 
 interface ToastState {
   id: string;
@@ -22,6 +22,7 @@ interface AppContextType {
   clearCompare: () => void;
   testDrives: TestDriveEnquiry[];
   addTestDrive: (enquiry: Omit<TestDriveEnquiry, 'id' | 'createdAt' | 'status'>) => void;
+  updateTestDriveStatus: (id: string, status: TestDriveEnquiry['status']) => void;
   purchaseStage: string;
   setPurchaseStage: (stage: string) => void;
   isSearchOpen: boolean;
@@ -55,7 +56,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const root = document.documentElement;
     if (theme === 'light') {
       root.classList.add('light');
+      root.classList.remove('dark');
     } else {
+      root.classList.add('dark');
       root.classList.remove('light');
     }
     storageService.setTheme(theme);
@@ -67,6 +70,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setIsSearchOpen(prev => !prev);
+      }
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -115,6 +121,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Test Drive confirmed for ${created.carName}! Added to Garage.`, 'success');
   };
 
+  const updateTestDriveStatus = (id: string, status: TestDriveEnquiry['status']) => {
+    const updated = storageService.updateTestDriveStatus(id, status);
+    setTestDrives(updated);
+    showToast(`Booking status updated to ${status}`, 'info');
+  };
+
   const setPurchaseStage = (stage: string) => {
     setPurchaseStageState(stage);
     storageService.setPurchaseStage(stage);
@@ -153,6 +165,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearCompare,
         testDrives,
         addTestDrive,
+        updateTestDriveStatus,
         purchaseStage,
         setPurchaseStage,
         isSearchOpen,

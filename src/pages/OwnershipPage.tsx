@@ -1,13 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CARS_DATA } from '../data/cars';
 import { calculateOwnershipCost } from '../services/calculators';
-import { Calculator, Fuel, ShieldCheck, DollarSign, ArrowRight, TrendingUp } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { Calculator } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 
 export const OwnershipPage: React.FC = () => {
-  const [selectedCarId, setSelectedCarId] = useState<string>(CARS_DATA[0].id);
+  const [searchParams] = useSearchParams();
+  const initialCarId = searchParams.get('carId');
+  const [selectedCarId, setSelectedCarId] = useState<string>(
+    initialCarId && CARS_DATA.some(c => c.id === initialCarId) ? initialCarId : CARS_DATA[0].id
+  );
   const [annualKm, setAnnualKm] = useState<number>(15000);
   const [yearsOwned, setYearsOwned] = useState<number>(5);
+
+  useEffect(() => {
+    if (initialCarId && CARS_DATA.some(c => c.id === initialCarId)) {
+      setSelectedCarId(initialCarId);
+    }
+  }, [initialCarId]);
 
   const car = CARS_DATA.find(c => c.id === selectedCarId) || CARS_DATA[0];
   const purchasePriceRs = (car.startingPriceLakhs + 2.0) * 100000;

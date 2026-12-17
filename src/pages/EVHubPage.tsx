@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { CARS_DATA } from '../data/cars';
 import { calculateFuelComparison } from '../services/calculators';
-import { Zap, ShieldCheck, BatteryCharging, DollarSign, ArrowRight, CheckCircle } from 'lucide-react';
+import { Zap, BatteryCharging, ArrowRight } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { Link } from 'react-router-dom';
+import { VehicleImage } from '../components/ui/VehicleImage';
 
 export const EVHubPage: React.FC = () => {
   const [monthlyKm, setMonthlyKm] = useState<number>(1500);
@@ -131,7 +132,9 @@ export const EVHubPage: React.FC = () => {
           {evCars.map(car => (
             <div key={car.id} className="glass-card p-6 rounded-3xl border border-slate-800 space-y-4 flex flex-col justify-between">
               <div className="space-y-4">
-                <img src={car.image} alt={car.name} className="w-full h-48 object-cover rounded-2xl" />
+                <div className="w-full h-48 rounded-2xl overflow-hidden border border-slate-800">
+                  <VehicleImage src={car.images.hero || car.image} alt={car.name} />
+                </div>
                 
                 <div>
                   <span className="text-xs font-bold text-cyan-400 uppercase font-mono">{car.brand}</span>
