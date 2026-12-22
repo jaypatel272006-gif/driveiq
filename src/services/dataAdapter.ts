@@ -18,12 +18,12 @@ export function convertModelToUIVehicle(modelId: string): UIVehicle | undefined 
   const uiVariants: UIVariant[] = variants.map((v, idx) => {
     const isEntry = idx === 0 && variants.length > 1;
     const isTop = idx === variants.length - 1;
-    const hasSunroof = !isEntry && (model.startingPriceLakhs >= 6 || isTop);
-    const hasADAS = safety.hasADAS ? !isEntry : (isTop && model.endingPriceLakhs >= 13);
-    const hasVentilatedSeats = isTop && model.endingPriceLakhs >= 11;
-    const has360Camera = safety.camera360 ? !isEntry : (isTop && model.endingPriceLakhs >= 10);
-    const hasWirelessCharger = !isEntry;
-    const hasAutoAC = !isEntry || model.startingPriceLakhs >= 8;
+    const hasSunroof = !isEntry && model.endingPriceLakhs >= 9.0 && (isTop || model.startingPriceLakhs >= 10);
+    const hasADAS = safety.hasADAS ? !isEntry : (isTop && model.endingPriceLakhs >= 17);
+    const hasVentilatedSeats = isTop && model.endingPriceLakhs >= 12.5;
+    const has360Camera = safety.camera360 ? !isEntry : (isTop && model.endingPriceLakhs >= 12);
+    const hasWirelessCharger = !isEntry && model.endingPriceLakhs >= 9.5;
+    const hasAutoAC = model.endingPriceLakhs >= 8.5 && (!isEntry || model.startingPriceLakhs >= 9);
 
     const keyFeatures = [
       hasAutoAC ? 'Automatic Climate Control' : 'Manual AC with Heater',

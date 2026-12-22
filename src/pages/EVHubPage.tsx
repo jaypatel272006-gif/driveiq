@@ -10,6 +10,7 @@ export const EVHubPage: React.FC = () => {
   const [monthlyKm, setMonthlyKm] = useState<number>(1500);
   const [electricityRate, setElectricityRate] = useState<number>(8.5);
   const [petrolPrice, setPetrolPrice] = useState<number>(96.7);
+  const [evPremiumLakhs, setEvPremiumLakhs] = useState<number>(3.0);
 
   const evCars = CARS_DATA.filter(c => c.fuelTypes.includes('Electric'));
 
@@ -19,6 +20,11 @@ export const EVHubPage: React.FC = () => {
 
   const monthlySavings = petrolData.monthlyCostRs - evData.monthlyCostRs;
   const fiveYearSavings = petrolData.fiveYearCostRs - evData.fiveYearCostRs;
+  const breakevenMonths =
+    monthlySavings > 0 ? Math.ceil((evPremiumLakhs * 100000) / monthlySavings) : null;
+  const breakevenYearsLabel = breakevenMonths
+    ? `${Math.floor(breakevenMonths / 12)}y ${breakevenMonths % 12}m`
+    : 'N/A';
 
   const avgMaintSavings = Math.round(
     evCars.reduce((sum, c) => sum + c.annualMaintenanceEstRs, 0) / Math.max(evCars.length, 1)
@@ -177,6 +183,88 @@ export const EVHubPage: React.FC = () => {
                 <Bar dataKey="Petrol" name="Petrol" fill="#f59e0b" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* EV BREAKEVEN & 4-FUEL COMPARISON MATRIX */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <div className="lg:col-span-5 card-level-3 p-4 sm:p-6 space-y-5 flex flex-col justify-between">
+          <div className="space-y-2">
+            <span className="type-meta font-semibold uppercase tracking-wider text-emerald-400">
+              EV Breakeven Estimator
+            </span>
+            <h2 className="type-card text-white">When Does Going Electric Pay Off?</h2>
+            <p className="text-sm text-slate-400">
+              Adjust the upfront EV price premium over a similar petrol car to see how fast fuel savings recover it.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm text-slate-300">
+              <span>Upfront EV Price Premium</span>
+              <span className="text-cyan-400 font-semibold tabular-nums">₹{evPremiumLakhs.toFixed(1)} Lakhs</span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={8}
+              step={0.5}
+              value={evPremiumLakhs}
+              onChange={e => setEvPremiumLakhs(Number(e.target.value))}
+              aria-label="Upfront EV price premium in Lakhs"
+              className="w-full accent-cyan-400 cursor-pointer"
+            />
+          </div>
+
+          <div className="card-level-1 p-4 space-y-1">
+            <span className="type-meta uppercase tracking-wider text-slate-400 font-semibold block">
+              Estimated Payback Period
+            </span>
+            <div className="text-3xl font-extrabold text-emerald-400 tabular-nums">
+              {breakevenYearsLabel}
+            </div>
+            <span className="type-meta text-slate-400">
+              At {monthlyKm.toLocaleString('en-IN')} km/mo driving (~₹{Math.max(0, monthlySavings).toLocaleString('en-IN')}/mo saved vs petrol).
+            </span>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 card-level-3 p-4 sm:p-6 space-y-4">
+          <div className="space-y-1">
+            <span className="type-meta font-semibold uppercase tracking-wider text-cyan-400">
+              All-Powertrain Comparison
+            </span>
+            <h2 className="type-card text-white">EV vs CNG vs Diesel vs Petrol</h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
+            {fuelComp.map(item => {
+              const isEVItem = item.fuelType.includes('Electric');
+              return (
+                <div
+                  key={item.fuelType}
+                  className={`card-level-1 p-4 space-y-2 ${isEVItem ? 'border-cyan-500/40' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-sm font-bold ${isEVItem ? 'text-cyan-400' : 'text-white'}`}>
+                      {item.fuelType}
+                    </span>
+                    <span className="type-meta text-emerald-400 font-semibold">
+                      ₹{item.costPerKmRs}/km
+                    </span>
+                  </div>
+                  <div className="spec-row !py-1.5 text-sm">
+                    <span className="text-slate-400">Monthly</span>
+                    <span className="text-white font-semibold">₹{item.monthlyCostRs.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="spec-row !py-1.5 text-sm">
+                    <span className="text-slate-400">5-Year Total</span>
+                    <span className="text-amber-400 font-semibold">₹{item.fiveYearCostRs.toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

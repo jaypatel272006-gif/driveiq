@@ -42,5 +42,61 @@ export const DRIVEIQ_SCORES_DB: Record<string, DriveIQScores> = {
     highwaySuitability: 10,
     familySuitability: 10,
     valueForMoneyScore: 91
+  },
+  'model-kia-syros': {
+    safetyScore: 92,
+    comfortScore: 91,
+    performanceScore: 84,
+    featureScore: 95,
+    reliabilityScore: 86,
+    maintenanceScore: 86,
+    ownershipScore: 88,
+    resaleScore: 86,
+    citySuitability: 10,
+    highwaySuitability: 8,
+    familySuitability: 9,
+    valueForMoneyScore: 92
+  },
+  'model-mahindra-be6': {
+    safetyScore: 97,
+    comfortScore: 90,
+    performanceScore: 96,
+    featureScore: 96,
+    reliabilityScore: 84,
+    maintenanceScore: 95,
+    ownershipScore: 92,
+    resaleScore: 82,
+    citySuitability: 9,
+    highwaySuitability: 9,
+    familySuitability: 8,
+    valueForMoneyScore: 94
+  },
+  'model-creta-electric': {
+    safetyScore: 87,
+    comfortScore: 93,
+    performanceScore: 91,
+    featureScore: 94,
+    reliabilityScore: 88,
+    maintenanceScore: 96,
+    ownershipScore: 94,
+    resaleScore: 85,
+    citySuitability: 10,
+    highwaySuitability: 9,
+    familySuitability: 9,
+    valueForMoneyScore: 93
+  },
+  'model-byd-seal': {
+    safetyScore: 96,
+    comfortScore: 94,
+    performanceScore: 99,
+    featureScore: 97,
+    reliabilityScore: 88,
+    maintenanceScore: 88,
+    ownershipScore: 86,
+    resaleScore: 76,
+    citySuitability: 8,
+    highwaySuitability: 10,
+    familySuitability: 8,
+    valueForMoneyScore: 89
   }
 };

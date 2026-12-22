@@ -18,6 +18,7 @@ import {
 
 import { VehicleGallery } from '../components/ui/VehicleGallery';
 import { VehicleCard } from '../components/ui/VehicleCard';
+import { OnRoadPriceEstimator } from '../components/ui/OnRoadPriceEstimator';
 
 export const CarDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -289,6 +290,15 @@ export const CarDetailPage: React.FC = () => {
         </div>
 
       </div>
+
+      {activeVariant && (
+        <OnRoadPriceEstimator
+          carId={car.id}
+          carName={`${car.name} — ${activeVariant.name}`}
+          exShowroomLakhs={activeVariant.priceLakhs}
+          fuelType={activeVariant.fuel}
+        />
+      )}
 
       {/* SIMILAR VEHICLES */}
       <div className="space-y-4">

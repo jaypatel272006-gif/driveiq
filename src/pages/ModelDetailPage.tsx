@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { VehicleGallery } from '../components/ui/VehicleGallery';
+import { OnRoadPriceEstimator } from '../components/ui/OnRoadPriceEstimator';
 import { getVehicleImageSet } from '../data/vehicles';
 
 export const ModelDetailPage: React.FC = () => {
@@ -306,6 +307,15 @@ export const ModelDetailPage: React.FC = () => {
         )}
 
       </div>
+
+      {activeVariant && (
+        <OnRoadPriceEstimator
+          carId={model.id}
+          carName={`${brand.name} ${model.name} — ${activeVariant.name}`}
+          exShowroomLakhs={activeVariant.price.exShowroomPriceLakhs}
+          fuelType={activeVariant.fuelType}
+        />
+      )}
 
     </div>
   );

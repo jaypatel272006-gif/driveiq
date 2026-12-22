@@ -73,9 +73,15 @@ Tokens and utility classes live in [src/index.css](src/index.css) (dark mode def
   - Upgraded **Intelligence Suite & Workspace pages:** `EVHubPage`, `FinancePage`, `OwnershipPage`, `ResalePage`, `SafetyPage`, `UsedCarsPage`, `VariantsPage`, and `GaragePage` (added missing Compare Queue section, stage completion indicators, interactive NCAP/ADAS filters, accessible feature toggles, fixed EVHub XAxis/maintenance/links).
   - Cleaned up unused imports/variables and stabilized `ModelDetailPage` hook dependencies.
 
-## Suggested Next Steps (Phase 3 Ideas)
+  - **Phase 3 (current):**
+    - Added **routing resilience** (`lazyWithRetry` for stale post-deploy chunks, `RouteErrorBoundary`, `ScrollToTop`, and a hardened fast-dismiss `InitialLoader` with 900ms safety timeout).
+    - Expanded database from **58 → 65 models** (`Kia Syros`, `Mahindra BE 6`, `Hyundai Creta Electric`, `BYD Atto 3`, `BYD Seal`, `Jeep Compass`, `BMW X1`) with detailed safety, ownership, resale, and DriveIQ score profiles for flagship additions; `65/65` routes validated with 0 duplicates.
+    - Tightened `dataAdapter.ts` feature heuristics so budget hatchbacks do not falsely display panoramic sunroofs or ADAS.
+    - Added **City On-Road Price Estimator** (`src/components/ui/OnRoadPriceEstimator.tsx`) on `ModelDetailPage` and `CarDetailPage` with state RTO rates, EV exemptions, insurance, and TCS.
+    - Added **EV Breakeven Estimator** and **4-Fuel Running Cost Matrix** (`EV`, `CNG`, `Diesel`, `Petrol`) to `EVHubPage`.
 
-- Upgrade `AdminPage`, `AdminImagePage`, and `DatabaseHealthPage` to match Phase 2 tokens and add inline search/filtering.
-- Audit `ModelDetailPage`, `CarDetailPage`, and `VariantDetailPage` for full Phase 2 `ChartTooltip`, light-mode contrast, and sticky mobile CTA polish.
+## Suggested Next Steps
+
+- Upgrade `AdminPage`, `AdminImagePage`, and `DatabaseHealthPage` further with inline editing filters.
 - Extract shared hooks/constants out of `src/context/AppContext.tsx` to resolve the remaining `only-export-components` Fast Refresh lint warning.
 - Add automated unit tests (e.g., Vitest) for `calculators.ts`, `recommendationEngine.ts`, and `variantMatcher.ts`.

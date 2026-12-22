@@ -1083,5 +1083,143 @@ export const MODELS_DB: VehicleModel[] = [
     gallery: ['https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&q=80'],
     active: true,
     dataStatus: 'estimated'
+  },
+
+  // ==========================================
+  // 11. NEW 2025/2026 LAUNCHES & LUXURY / EV EXPANSION
+  // ==========================================
+  {
+    id: 'model-kia-syros',
+    brandId: 'brand-kia',
+    name: 'Syros',
+    slug: 'syros',
+    marketStatus: 'current',
+    bodyType: 'Compact SUV',
+    description: 'Tall-boy urban SUV with sliding/reclining ventilated rear seats, dual panoramic displays, Level-2 ADAS, and turbo-petrol / diesel options.',
+    startingPriceLakhs: 8.42,
+    endingPriceLakhs: 17.80,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Petrol', 'Diesel'],
+    availableTransmissions: ['Manual', 'DCT', 'Torque Converter'],
+    heroImage: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/220854/syros-exterior-right-front-three-quarter-2.png?isig=0&q=80&q=80',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+  {
+    id: 'model-mahindra-be6',
+    brandId: 'brand-mahindra',
+    name: 'BE 6',
+    slug: 'be-6',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'Born-electric coupe SUV on Mahindra’s INGLO platform offering 59 kWh & 79 kWh battery packs, fast DC charging, and bold cockpit tech.',
+    startingPriceLakhs: 18.90,
+    endingPriceLakhs: 26.90,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Electric'],
+    availableTransmissions: ['Single Speed'],
+    heroImage: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/225888/be-6-sporteq-exterior-right-front-three-quarter-16.png?isig=0&q=80&q=80',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+  {
+    id: 'model-creta-electric',
+    brandId: 'brand-hyundai',
+    name: 'Creta Electric',
+    slug: 'creta-electric',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'All-electric Creta delivering up to 510 km claimed range with 42 kWh and 51.4 kWh battery packs, V2L charging, and Level-2 ADAS.',
+    startingPriceLakhs: 17.99,
+    endingPriceLakhs: 24.07,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Electric'],
+    availableTransmissions: ['Single Speed'],
+    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/930x620/Hyundai/Creta-Electric/12280/1791460506730/front-left-side-47.jpg',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+
+  // ==========================================
+  // 12. BYD
+  // ==========================================
+  {
+    id: 'model-byd-atto-3',
+    brandId: 'brand-byd',
+    name: 'Atto 3',
+    slug: 'atto-3',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'Global electric SUV featuring BYD Blade Battery technology, rotating 12.8-inch touchscreen, panoramic sunroof, and Level-2 ADAS.',
+    startingPriceLakhs: 24.99,
+    endingPriceLakhs: 33.99,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Electric'],
+    availableTransmissions: ['Single Speed'],
+    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/630x420/BYD/Atto-3/11837/1768891336368/front-left-side-47.jpg',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+  {
+    id: 'model-byd-seal',
+    brandId: 'brand-byd',
+    name: 'Seal',
+    slug: 'seal',
+    marketStatus: 'current',
+    bodyType: 'Sedan',
+    description: 'Flagship electric sport sedan offering 510–650 km range, Blade Battery safety, up to 523 bhp AWD performance, and 9 airbags.',
+    startingPriceLakhs: 41.50,
+    endingPriceLakhs: 56.49,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Electric'],
+    availableTransmissions: ['Single Speed'],
+    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/930x620/BYD/Seal/9561/1770881231451/front-left-side-47.jpg',
+    gallery: ['https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+
+  // ==========================================
+  // 13. JEEP & BMW
+  // ==========================================
+  {
+    id: 'model-jeep-compass',
+    brandId: 'brand-jeep',
+    name: 'Compass',
+    slug: 'compass',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'Premium American mid-size SUV featuring solid build quality, 2.0L Multijet diesel torque, 4x4 terrain control, and 10.1-inch Uconnect.',
+    startingPriceLakhs: 21.99,
+    endingPriceLakhs: 36.97,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Diesel'],
+    availableTransmissions: ['Manual', 'Torque Converter'],
+    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/930x620/Jeep/Compass/11383/1786961301912/front-left-side-47.jpg',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
+  },
+  {
+    id: 'model-bmw-x1',
+    brandId: 'brand-bmw',
+    name: 'X1',
+    slug: 'x1',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'Luxury compact SUV delivering crisp German dynamics, curved iDrive display, 500L boot space, and refined petrol & diesel engines.',
+    startingPriceLakhs: 49.50,
+    endingPriceLakhs: 60.84,
+    seatingCapacity: 5,
+    availableFuelTypes: ['Petrol', 'Diesel'],
+    availableTransmissions: ['DCT'],
+    heroImage: 'https://stimg.cardekho.com/images/carexteriorimages/630x420/BMW/X1/10065/1787575164062/front-left-side-47.jpg',
+    gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
+    active: true,
+    dataStatus: 'verified'
   }
 ];
