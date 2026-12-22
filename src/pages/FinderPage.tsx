@@ -143,7 +143,7 @@ export const FinderPage: React.FC = () => {
   const topMatches = rankedResults.slice(0, 5);
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="driveiq-page">
       
       {/* Header */}
       <div className="text-center space-y-3 max-w-3xl mx-auto">
@@ -162,7 +162,7 @@ export const FinderPage: React.FC = () => {
       {/* Progress Bar */}
       {!showResults && (
         <div className="max-w-2xl mx-auto space-y-2">
-          <div className="flex items-center justify-between text-xs text-slate-400 font-tech-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 type-meta text-slate-400 font-semibold tabular-nums">
             <span>STEP {step} OF 7</span>
             <span>{Math.round((step / 7) * 100)}% COMPLETED</span>
           </div>
@@ -184,7 +184,7 @@ export const FinderPage: React.FC = () => {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
-          className="max-w-2xl mx-auto card-level-3 p-6 sm:p-8 space-y-6"
+          className="max-w-2xl mx-auto card-level-3 p-4 sm:p-6 space-y-6"
         >
           {/* STEP 1: BUDGET */}
           {step === 1 && (
@@ -484,7 +484,7 @@ export const FinderPage: React.FC = () => {
           {step === 6 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/30">
+                <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/30">
                   <Users className="w-6 h-6" />
                 </div>
                 <div>
@@ -505,7 +505,7 @@ export const FinderPage: React.FC = () => {
                       onClick={() => setProfileState({ ...profile, familySize: num })}
                       className={`p-3 rounded-xl border text-center font-bold transition-all ${
                         profile.familySize === num
-                          ? 'bg-purple-500 text-white border-purple-400'
+                          ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-[#080C14] border-white/10 text-slate-200'
                       }`}
                     >
@@ -527,7 +527,7 @@ export const FinderPage: React.FC = () => {
                       onClick={() => setProfileState({ ...profile, bootRequirement: b })}
                       className={`p-3 rounded-xl border text-center font-bold text-xs transition-all ${
                         profile.bootRequirement === b
-                          ? 'bg-purple-500 text-white border-purple-400'
+                          ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-[#080C14] border-white/10 text-slate-200'
                       }`}
                     >
@@ -632,7 +632,7 @@ export const FinderPage: React.FC = () => {
 
       {/* RESULTS DISPLAY AREA (YOUR DRIVEIQ SHORTLIST) */}
       {isAnalyzing && (
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-[1280px] mx-auto space-y-6">
           <div className="h-8 w-64 bg-slate-900 rounded-lg animate-pulse" />
           <div className="grid grid-cols-1 gap-6">
             <SkeletonCard />

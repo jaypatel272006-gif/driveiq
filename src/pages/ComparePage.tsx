@@ -258,7 +258,7 @@ export const ComparePage: React.FC = () => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8"
+      className="driveiq-page"
     >
       
       {/* Header */}
@@ -288,7 +288,7 @@ export const ComparePage: React.FC = () => {
               className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
                 showDifferencesOnly
                   ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
+                  : 'bg-slate-900 border-[var(--border-subtle)] text-slate-300 hover:text-white'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -298,7 +298,7 @@ export const ComparePage: React.FC = () => {
           {selectedIds.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-900 border border-slate-800"
+              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-900 border border-[var(--border-subtle)]"
             >
               Clear
             </button>
@@ -349,16 +349,16 @@ export const ComparePage: React.FC = () => {
 
           if (car) {
             return (
-              <div key={car.id} className="glass-card p-4 rounded-3xl border border-slate-800 relative space-y-3">
+              <div key={car.id} className="glass-card p-4 rounded-2xl border border-[var(--border-subtle)] relative space-y-3">
                 <button
                   onClick={() => handleRemoveCar(car.id)}
                   aria-label={`Remove ${car.name} from comparison`}
-                  className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-950/80 text-slate-400 hover:text-white border border-slate-800 z-10"
+                  className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-950/80 text-slate-400 hover:text-white border border-[var(--border-subtle)] z-10"
                 >
                   <X className="w-4 h-4" />
                 </button>
 
-                <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-800 bg-[#05070D]">
+                <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[#05070D]">
                   <VehicleImage src={car.images.hero || car.image} alt={car.name} loading="lazy" />
                 </div>
 
@@ -384,11 +384,11 @@ export const ComparePage: React.FC = () => {
           return (
             <div
               key={slotIdx}
-              className="glass-panel p-6 rounded-3xl border border-dashed border-slate-800 flex flex-col items-center justify-center text-center space-y-3 min-h-[220px]"
+              className="glass-panel p-6 rounded-2xl border border-dashed border-[var(--border-subtle)] flex flex-col items-center justify-center text-center space-y-3 min-h-[220px]"
             >
               <button
                 onClick={openPicker}
-                className="p-3 rounded-2xl bg-slate-900 text-cyan-400 hover:bg-cyan-500/15 border border-slate-800 transition-colors"
+                className="p-3 rounded-2xl bg-slate-900 text-cyan-400 hover:bg-cyan-500/15 border border-[var(--border-subtle)] transition-colors"
                 aria-label="Open Multi-Select Car Picker"
               >
                 <Plus className="w-6 h-6" />
@@ -397,7 +397,7 @@ export const ComparePage: React.FC = () => {
               <select
                 aria-label={`Select Vehicle ${slotIdx + 1}`}
                 onChange={e => e.target.value && handleAddCar(e.target.value)}
-                className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none max-w-full"
+                className="bg-slate-950 border border-[var(--border-subtle)] rounded-xl px-3 py-2 text-xs text-white focus:outline-none max-w-full"
                 defaultValue=""
               >
                 <option value="" disabled>
@@ -416,7 +416,7 @@ export const ComparePage: React.FC = () => {
 
       {/* AI VERDICT BANNER */}
       {selectedVehicles.length > 0 && (
-        <div className="glass-panel p-6 rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 space-y-3">
+        <div className="glass-panel p-6 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 space-y-3">
           <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-4 h-4" /> AI Comparison Verdict
           </div>
@@ -432,7 +432,7 @@ export const ComparePage: React.FC = () => {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {analysis.winners.map((w, idx) => (
-              <div key={idx} className="glass-card p-4 rounded-2xl border border-slate-800 space-y-2">
+              <div key={idx} className="glass-card p-4 rounded-2xl border border-[var(--border-subtle)] space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 font-mono">
                   {w.category} Winner 🏆
                 </span>
@@ -449,7 +449,7 @@ export const ComparePage: React.FC = () => {
         <div className="md:hidden space-y-3">
           <h2 className="text-base font-bold text-white">Specification Breakdown</h2>
           {visibleRows.map(row => (
-            <div key={row.key} className="glass-card p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div key={row.key} className="glass-card p-4 rounded-2xl border border-[var(--border-subtle)] space-y-2.5">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono block">
                 {row.label}
               </span>
@@ -462,7 +462,7 @@ export const ComparePage: React.FC = () => {
                       className={`flex items-center justify-between p-2 rounded-xl border ${
                         isWinner
                           ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300 font-bold'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-200'
+                          : 'bg-slate-950/60 border-[var(--border-subtle)] text-slate-200'
                       }`}
                     >
                       <span className="font-sans text-slate-400">{v.name}</span>
@@ -480,10 +480,10 @@ export const ComparePage: React.FC = () => {
 
       {/* DESKTOP COMPARISON SPECIFICATIONS MATRIX TABLE */}
       {selectedVehicles.length > 0 && (
-        <div className="hidden md:block glass-panel rounded-3xl border border-slate-800 overflow-x-auto">
+        <div className="hidden md:block glass-panel rounded-2xl border border-[var(--border-subtle)] overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-950 border-b border-slate-800">
+              <tr className="bg-slate-950 border-b border-[var(--border-subtle)]">
                 <th className="p-4 font-bold text-slate-400 uppercase tracking-wider w-52">Specification</th>
                 {selectedVehicles.map(v => (
                   <th key={v.id} className="p-4 font-black text-white text-sm">
@@ -527,9 +527,9 @@ export const ComparePage: React.FC = () => {
           <div
             role="dialog"
             aria-label="Select Multiple Cars to Compare"
-            className="w-full max-w-3xl glass-panel rounded-3xl border border-cyan-500/30 overflow-hidden flex flex-col max-h-[88vh]"
+            className="w-full max-w-3xl glass-panel rounded-2xl border border-cyan-500/30 overflow-hidden flex flex-col max-h-[88vh]"
           >
-            <div className="p-5 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between">
+            <div className="p-5 border-b border-[var(--border-subtle)] bg-slate-950/70 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-white flex items-center gap-2">
                   <ListChecks className="w-5 h-5 text-cyan-400" />
@@ -549,7 +549,7 @@ export const ComparePage: React.FC = () => {
             </div>
 
             {/* Search & Category Filter */}
-            <div className="p-4 border-b border-slate-800 space-y-3 bg-slate-950/40">
+            <div className="p-4 border-b border-[var(--border-subtle)] space-y-3 bg-slate-950/40">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-2.5" />
                 <input
@@ -568,7 +568,7 @@ export const ComparePage: React.FC = () => {
                     className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border transition-all ${
                       pickerBodyFilter === b
                         ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-cyan-500/40'
+                        : 'bg-slate-900 text-slate-300 border-[var(--border-subtle)] hover:border-cyan-500/40'
                     }`}
                   >
                     {b}
@@ -589,11 +589,11 @@ export const ComparePage: React.FC = () => {
                     className={`p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all ${
                       isSelected
                         ? 'bg-cyan-500/15 border-cyan-400 shadow-md shadow-cyan-500/10'
-                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                        : 'bg-slate-950/60 border-[var(--border-subtle)] hover:border-slate-700'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-14 h-10 rounded-lg overflow-hidden shrink-0 border border-slate-800">
+                      <div className="w-14 h-10 rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                         <VehicleImage src={car.images.hero || car.image} alt={car.name} />
                       </div>
                       <div className="min-w-0">
@@ -616,7 +616,7 @@ export const ComparePage: React.FC = () => {
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-3">
+            <div className="p-4 border-t border-[var(--border-subtle)] bg-slate-950/80 flex items-center justify-between gap-3">
               <button
                 onClick={() => setDraftIds([])}
                 className="text-xs font-mono text-slate-400 hover:text-white"

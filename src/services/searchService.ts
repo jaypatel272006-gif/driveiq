@@ -1,5 +1,5 @@
 import { CARS_DATA } from '../data/cars';
-import { Vehicle, BodyType, FuelType } from '../types/car';
+import { Vehicle, FuelType } from '../types/car';
 
 export interface VehicleFilterOptions {
   brand?: string;

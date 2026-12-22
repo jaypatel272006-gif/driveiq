@@ -142,7 +142,7 @@ export const AdminPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="driveiq-page">
       
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -157,18 +157,18 @@ export const AdminPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/admin/vehicle-images"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/40 flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-[var(--border-subtle)] text-cyan-400 hover:border-cyan-500/40 flex items-center gap-1.5"
           >
             <ImageIcon className="w-3.5 h-3.5" /> Image Studio
           </Link>
           <Link
             to="/admin/database-health"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-800 text-emerald-400 hover:border-emerald-500/40 flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-[var(--border-subtle)] text-emerald-400 hover:border-emerald-500/40 flex items-center gap-1.5"
           >
             <Database className="w-3.5 h-3.5" /> DB Health
           </Link>
 
-          <div className="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800 font-mono text-xs">
+          <div className="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-[var(--border-subtle)] font-mono text-xs">
             <button
               onClick={() => setActiveTab('cars')}
               className={`px-4 py-2 rounded-lg font-bold transition-all ${
@@ -190,17 +190,18 @@ export const AdminPage: React.FC = () => {
       </div>
 
       {activeTab === 'cars' && (
-        <div className="glass-panel rounded-3xl border border-slate-800 overflow-hidden">
-          <div className="p-4 border-b border-slate-800 bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="glass-panel rounded-2xl border border-[var(--border-subtle)] overflow-hidden">
+          <div className="p-4 border-b border-[var(--border-subtle)] bg-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1">
               <div className="relative max-w-xs w-full">
-                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search vehicles..."
-                  className="input-driveiq pl-8 py-1.5 text-xs"
+                  aria-label="Search vehicles"
+                  className="input-driveiq !pl-10 text-sm"
                 />
               </div>
               <span className="hidden md:inline text-xs text-emerald-400 font-mono font-bold">● LocalStorage Synced</span>
@@ -215,7 +216,7 @@ export const AdminPage: React.FC = () => {
               </button>
               <button
                 onClick={handleResetRegistry}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-1"
+                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-[var(--border-subtle)] text-slate-300 hover:text-white flex items-center gap-1"
                 title="Reset to default dataset"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset
@@ -226,7 +227,7 @@ export const AdminPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-950/60 border-b border-slate-800 text-slate-400 font-mono">
+                <tr className="bg-slate-950/60 border-b border-[var(--border-subtle)] text-slate-400 font-mono">
                   <th className="p-3">Vehicle</th>
                   <th className="p-3">Body</th>
                   <th className="p-3">Price Range</th>
@@ -239,7 +240,7 @@ export const AdminPage: React.FC = () => {
                 {filteredVehicles.map(v => (
                   <tr key={v.id} className="hover:bg-slate-800/40">
                     <td className="p-3 font-bold text-white flex items-center gap-2">
-                      <div className="w-10 h-7 rounded overflow-hidden shrink-0 border border-slate-800">
+                      <div className="w-10 h-7 rounded overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                         <VehicleImage src={v.images?.hero || v.image} alt={v.name} />
                       </div>
                       <span>{v.name}</span>
@@ -252,14 +253,14 @@ export const AdminPage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openEditModal(v)}
-                          className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:bg-cyan-500/10"
+                          className="p-1.5 rounded-lg bg-slate-900 border border-[var(--border-subtle)] text-cyan-400 hover:bg-cyan-500/10"
                           title="Edit Vehicle"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteVehicle(v.id, v.name)}
-                          className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-red-400 hover:bg-red-500/10"
+                          className="p-1.5 rounded-lg bg-slate-900 border border-[var(--border-subtle)] text-red-400 hover:bg-red-500/10"
                           title="Delete Vehicle"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -275,7 +276,7 @@ export const AdminPage: React.FC = () => {
       )}
 
       {activeTab === 'testDrives' && (
-        <div className="glass-panel rounded-3xl border border-slate-800 p-6 space-y-4">
+        <div className="glass-panel rounded-2xl border border-[var(--border-subtle)] p-6 space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
             Dealer Enquiry & Test Drive Bookings
           </h3>
@@ -283,7 +284,7 @@ export const AdminPage: React.FC = () => {
           {testDrives.length > 0 ? (
             <div className="space-y-3 font-mono text-xs">
               {testDrives.map(td => (
-                <div key={td.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div key={td.id} className="p-4 rounded-2xl bg-slate-950 border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h4 className="font-bold text-white text-sm">{td.carName} ({td.variantName})</h4>
                     <p className="text-slate-400">{td.name} • {td.phone} • {td.email}</p>
@@ -314,8 +315,8 @@ export const AdminPage: React.FC = () => {
       {/* Add / Edit Modal */}
       {(editingVehicle || isAddOpen) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="w-full max-w-md glass-panel p-6 rounded-3xl border border-slate-800 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="w-full max-w-md glass-panel p-6 rounded-2xl border border-[var(--border-subtle)] space-y-5">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h3 className="text-lg font-bold text-white">
                 {editingVehicle ? `Edit ${editingVehicle.name}` : 'Add New Vehicle'}
               </h3>

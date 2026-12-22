@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { CARS_DATA } from '../data/cars';
 import { calculateFuelComparison } from '../services/calculators';
-import { Zap, BatteryCharging, ArrowRight } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
-import { Link } from 'react-router-dom';
-import { VehicleImage } from '../components/ui/VehicleImage';
+import { Zap, BatteryCharging, Fuel, TrendingDown, Shield } from 'lucide-react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { VehicleCard } from '../components/ui/VehicleCard';
+import { ChartTooltip } from '../components/ui/ChartTooltip';
 
 export const EVHubPage: React.FC = () => {
   const [monthlyKm, setMonthlyKm] = useState<number>(1500);
@@ -20,42 +20,66 @@ export const EVHubPage: React.FC = () => {
   const monthlySavings = petrolData.monthlyCostRs - evData.monthlyCostRs;
   const fiveYearSavings = petrolData.fiveYearCostRs - evData.fiveYearCostRs;
 
+  const avgMaintSavings = Math.round(
+    evCars.reduce((sum, c) => sum + c.annualMaintenanceEstRs, 0) / Math.max(evCars.length, 1)
+  );
+
   const chartData = [
     { period: '1 Year', EV: evData.annualCostRs, Petrol: petrolData.annualCostRs },
     { period: '3 Years', EV: evData.threeYearCostRs, Petrol: petrolData.threeYearCostRs },
-    { period: '5 Years', EV: evData.fiveYearCostRs, Petrol: petrolData.fiveYearCostRs },
+    { period: '5 Years', EV: evData.fiveYearCostRs, Petrol: petrolData.fiveYearCostRs }
   ];
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-      
+    <div className="driveiq-page">
       {/* Header */}
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono uppercase tracking-wider">
-          <Zap className="w-3.5 h-3.5" /> Electric Vehicle Intelligence Hub
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 type-meta font-semibold uppercase tracking-wider">
+            <Zap className="w-3.5 h-3.5" /> Electric Vehicle Intelligence Hub
+          </div>
+          <h1 className="type-hero text-white">
+            EV Range & <span className="text-cyan-400">Lifetime Savings</span>
+          </h1>
+          <p className="type-body text-slate-400 max-w-2xl">
+            Compare electric SUVs and hatchbacks, model home vs public charging tariffs, and estimate real 5-year running cost savings against petrol.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-          EV Range & <span className="gradient-text-cyan">Lifetime Savings Engine</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-          Discover electric SUVs & hatchbacks, model home vs public charging economics, and calculate exact fuel cost savings over 5 years.
-        </p>
+
+        {/* Summary KPI Strip */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div className="card-level-1 px-4 py-3 text-center">
+            <span className="text-[11px] font-medium uppercase text-slate-400 block">EV Models</span>
+            <span className="text-xl font-extrabold text-cyan-400 tabular-nums">{evCars.length}</span>
+          </div>
+          <div className="card-level-1 px-4 py-3 text-center">
+            <span className="text-[11px] font-medium uppercase text-slate-400 block">Avg Service</span>
+            <span className="text-xl font-extrabold text-emerald-400 tabular-nums">
+              ₹{(avgMaintSavings / 1000).toFixed(1)}k/yr
+            </span>
+          </div>
+          <div className="card-level-1 px-4 py-3 text-center">
+            <span className="text-[11px] font-medium uppercase text-slate-400 block">Cost / km</span>
+            <span className="text-xl font-extrabold text-white tabular-nums">
+              ₹{(evData.costPerKmRs || 1.28).toFixed(2)}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* EV SAVINGS CALCULATOR SECTION */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
+      <div className="card-level-3 p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Controls */}
-        <div className="lg:col-span-5 space-y-6">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <BatteryCharging className="w-5 h-5 text-cyan-400" />
+        <div className="lg:col-span-5 space-y-5">
+          <h2 className="type-card text-white flex items-center gap-2">
+            <BatteryCharging className="w-5 h-5 text-cyan-400 shrink-0" />
             EV vs Petrol Savings Calculator
-          </h3>
+          </h2>
 
           <div className="space-y-2">
-            <div className="flex justify-between text-xs text-slate-300 font-mono">
-              <span>Monthly Kilometres:</span>
-              <span className="text-cyan-400 font-bold">{monthlyKm} km/mo</span>
+            <div className="flex justify-between text-sm text-slate-300">
+              <span>Monthly Driving</span>
+              <span className="text-cyan-400 font-semibold tabular-nums">{monthlyKm.toLocaleString('en-IN')} km/mo</span>
             </div>
             <input
               type="range"
@@ -64,112 +88,119 @@ export const EVHubPage: React.FC = () => {
               step={100}
               value={monthlyKm}
               onChange={e => setMonthlyKm(Number(e.target.value))}
-              className="w-full accent-cyan-400"
+              aria-label="Monthly driving distance in kilometres"
+              className="w-full accent-cyan-400 cursor-pointer"
             />
+            <div className="flex justify-between type-meta text-slate-500 tabular-nums">
+              <span>500 km</span>
+              <span>2,000 km</span>
+              <span>4,000 km</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-            <div>
-              <label className="text-slate-400 block mb-1">EV Tariff (₹/kWh):</label>
+            <div className="space-y-1.5">
+              <label htmlFor="ev-tariff" className="text-slate-400 block font-semibold">
+                EV Tariff (₹/kWh)
+              </label>
               <input
+                id="ev-tariff"
                 type="number"
                 step="0.5"
+                min={1}
                 value={electricityRate}
-                onChange={e => setElectricityRate(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-cyan-400 font-bold focus:outline-none"
+                onChange={e => setElectricityRate(Math.max(1, Number(e.target.value) || 0))}
+                className="input-driveiq font-mono font-bold text-cyan-400"
               />
             </div>
-            <div>
-              <label className="text-slate-400 block mb-1">Petrol Price (₹/L):</label>
+            <div className="space-y-1.5">
+              <label htmlFor="petrol-price" className="text-slate-400 block font-semibold">
+                Petrol Price (₹/L)
+              </label>
               <input
+                id="petrol-price"
                 type="number"
                 step="0.5"
+                min={1}
                 value={petrolPrice}
-                onChange={e => setPetrolPrice(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-amber-400 font-bold focus:outline-none"
+                onChange={e => setPetrolPrice(Math.max(1, Number(e.target.value) || 0))}
+                className="input-driveiq font-mono font-bold text-amber-400"
               />
             </div>
           </div>
 
           {/* Savings Metric Box */}
-          <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 space-y-1 font-mono">
-            <span className="text-[10px] uppercase font-bold text-emerald-400">Estimated 5-Year Fuel Savings</span>
-            <div className="text-3xl font-black text-emerald-300">
-              ₹{fiveYearSavings.toLocaleString()}
+          <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase font-bold font-mono tracking-wider text-emerald-400">
+              <TrendingDown className="w-3.5 h-3.5" />
+              Estimated 5-Year Fuel Savings
             </div>
-            <span className="text-[11px] text-slate-300 block font-sans">
-              Saves ~₹{monthlySavings.toLocaleString()} every month in running costs.
-            </span>
+            <div className="text-3xl sm:text-4xl font-black text-emerald-400 font-tech-mono">
+              ₹{fiveYearSavings.toLocaleString('en-IN')}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 pt-1">
+              <span>~₹{monthlySavings.toLocaleString('en-IN')}/mo saved</span>
+              <span className="text-slate-600">•</span>
+              <span className="inline-flex items-center gap-1 font-mono text-slate-400">
+                <Fuel className="w-3 h-3 text-amber-400" /> ₹{petrolData.monthlyCostRs.toLocaleString('en-IN')}/mo petrol
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Recharts Bar Chart */}
-        <div className="lg:col-span-7 bg-slate-950/80 p-4 sm:p-6 rounded-2xl border border-slate-800">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">
-            Accumulated Fuel Cost Comparison (₹)
-          </h4>
-          <div className="h-64">
+        <div className="lg:col-span-7 card-level-1 p-4 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+              Accumulated Energy Cost Comparison (₹)
+            </h3>
+            <span className="text-[10px] font-mono text-slate-500">EV vs Petrol (15 km/l baseline)</span>
+          </div>
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <XAxis dataKey="period" stroke="#64748b" textAnchor="end" tick={{ fontSize: 11 }} />
-                <YAxis stroke="#64748b" tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="EV" fill="#06b6d4" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="Petrol" fill="#f59e0b" radius={[6, 6, 0, 0]} />
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                <XAxis dataKey="period" stroke="#64748b" tick={{ fontSize: 12 }} />
+                <YAxis
+                  stroke="#64748b"
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={v => `₹${(Number(v) / 100000).toFixed(1)}L`}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(6,182,212,0.06)' }}
+                  content={
+                    <ChartTooltip valueFormatter={val => `₹${val.toLocaleString('en-IN')}`} />
+                  }
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="EV" name="Electric (EV)" fill="#06b6d4" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Petrol" name="Petrol" fill="#f59e0b" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
-
       </div>
 
       {/* ELECTRIC VEHICLES DISCOVERY */}
-      <div className="space-y-6">
-        <h2 className="text-2xl font-black text-white">Electric Vehicles in Database</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-black text-white">Electric Vehicles in Database</h2>
+            <p className="text-xs text-slate-400">
+              Standardized studio view with quick compare, garage save, and direct spec access.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+            <Shield className="w-3.5 h-3.5" /> Verified DriveIQ Data
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {evCars.map(car => (
-            <div key={car.id} className="glass-card p-6 rounded-3xl border border-slate-800 space-y-4 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-800 bg-[#05070D]">
-                  <VehicleImage src={car.images.hero || car.image} alt={car.name} />
-                </div>
-                
-                <div>
-                  <span className="text-xs font-bold text-cyan-400 uppercase font-mono">{car.brand}</span>
-                  <h3 className="text-xl font-black text-white">{car.name}</h3>
-                  <p className="text-xs text-slate-400 font-mono">₹{car.startingPriceLakhs}L – ₹{car.maxPriceLakhs}L</p>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div>
-                    <span className="text-slate-500 text-[10px] block">SAFETY</span>
-                    <span className="text-emerald-400 font-bold">{car.ncapRating}-Star</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 text-[10px] block">MAINTENANCE</span>
-                    <span className="text-cyan-400 font-bold">~₹4.5k/yr</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 text-[10px] block">BOOT</span>
-                    <span className="text-white font-bold">{car.bootSpaceLiters}L</span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-300 leading-relaxed">{car.overview}</p>
-              </div>
-
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-                <Link to={`/cars/${car.id}`} className="text-xs font-bold text-cyan-400 hover:underline flex items-center gap-1">
-                  Full Specs & Battery Details <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
+            <VehicleCard key={car.id} vehicle={car} />
           ))}
         </div>
       </div>
-
     </div>
   );
 };

@@ -5,8 +5,8 @@ import { Compass, ArrowLeft } from 'lucide-react';
 export const NotFoundPage: React.FC = () => {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-4 space-y-6">
-      <div className="p-4 rounded-3xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
-        <Compass className="w-12 h-12 animate-pulse" />
+      <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+        <Compass className="w-12 h-12" />
       </div>
       <div className="space-y-2">
         <h1 className="text-4xl font-black text-white">404 — Route Not Found</h1>

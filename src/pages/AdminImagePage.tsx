@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { VEHICLES_DATA } from '../data/vehicles';
 import { VehicleImage } from '../components/ui/VehicleImage';
-import { Image, Code, Check, Copy, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react';
+import { Image, Code, Check, Copy } from 'lucide-react';
 
 export const AdminImagePage: React.FC = () => {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(VEHICLES_DATA[0]?.id || '');
@@ -25,7 +25,7 @@ export const AdminImagePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="driveiq-page">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -44,7 +44,7 @@ export const AdminImagePage: React.FC = () => {
 
         <Link
           to="/cars"
-          className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-900 border border-slate-800 hover:text-white"
+          className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-900 border border-[var(--border-subtle)] hover:text-white"
         >
           View Public Cars Catalog →
         </Link>
@@ -69,10 +69,10 @@ export const AdminImagePage: React.FC = () => {
                 className={`w-full p-3 rounded-2xl text-left transition-all border flex items-center gap-3 ${
                   selectedVehicleId === v.id
                     ? 'bg-cyan-500/10 border-cyan-500/50 text-white shadow-lg shadow-cyan-500/10'
-                    : 'bg-slate-900/60 border-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-900'
+                    : 'bg-slate-900/60 border-[var(--border-subtle)]/80 text-slate-400 hover:text-white hover:bg-slate-900'
                 }`}
               >
-                <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-800">
+                <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-[var(--border-subtle)]">
                   <VehicleImage src={v.images.hero} alt={v.name} />
                 </div>
                 <div className="truncate">
@@ -88,7 +88,7 @@ export const AdminImagePage: React.FC = () => {
         <div className="lg:col-span-8 space-y-6">
           
           {/* Active Preview */}
-          <div className="glass-panel p-6 rounded-3xl border border-slate-800 space-y-6">
+          <div className="glass-panel p-6 rounded-2xl border border-[var(--border-subtle)] space-y-6">
             
             <div className="flex items-center justify-between">
               <div>
@@ -101,13 +101,13 @@ export const AdminImagePage: React.FC = () => {
             </div>
 
             {/* Image Preview Box */}
-            <div className="h-72 w-full rounded-2xl overflow-hidden border border-slate-800 relative bg-slate-950">
+            <div className="h-72 w-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] relative bg-slate-950">
               <VehicleImage
                 src={testUrl || vehicle.images.hero}
                 alt={vehicle.name}
                 loading="eager"
               />
-              <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1 rounded-full border border-slate-800 text-[11px] font-mono text-slate-300">
+              <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1 rounded-full border border-[var(--border-subtle)] text-[11px] font-mono text-slate-300">
                 Active Source: {testUrl ? 'Test URL Input' : 'src/data/vehicles.ts'}
               </div>
             </div>
@@ -123,7 +123,7 @@ export const AdminImagePage: React.FC = () => {
                   value={testUrl}
                   onChange={e => setTestUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/... OR /images/cars/creta/hero.jpg"
-                  className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+                  className="flex-1 bg-slate-950 border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
                 />
                 {testUrl && (
                   <button
@@ -150,7 +150,7 @@ export const AdminImagePage: React.FC = () => {
                   {copied ? 'Copied Code!' : 'Copy Code'}
                 </button>
               </div>
-              <pre className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-400 overflow-x-auto">
+              <pre className="p-4 rounded-2xl bg-slate-950 border border-[var(--border-subtle)] text-xs font-mono text-emerald-400 overflow-x-auto">
                 {generatedCode}
               </pre>
             </div>

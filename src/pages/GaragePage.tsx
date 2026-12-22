@@ -1,16 +1,26 @@
 import React from 'react';
 import { CARS_DATA } from '../data/cars';
 import { useApp } from '../context/AppContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { VehicleCard } from '../components/ui/VehicleCard';
-import { Bookmark, GitCompare, Calendar, Sliders, CheckCircle2, User, ArrowRight, Trash2 } from 'lucide-react';
+import { VehicleImage } from '../components/ui/VehicleImage';
+import {
+  Bookmark,
+  GitCompare,
+  Calendar,
+  Sliders,
+  CheckCircle2,
+  ArrowRight,
+  Trash2,
+  Compass,
+  MapPin
+} from 'lucide-react';
+import { getVehicleCanonicalRoute } from '../utils/slugify';
 
 export const GaragePage: React.FC = () => {
-  const navigate = useNavigate();
   const {
     userProfile,
     shortlistIds,
-    toggleShortlist,
     compareIds,
     toggleCompare,
     testDrives,
@@ -22,56 +32,73 @@ export const GaragePage: React.FC = () => {
   const comparedCars = CARS_DATA.filter(c => compareIds.includes(c.id));
 
   const journeyStages = [
-    { id: 'RESEARCH', label: '1. Research' },
-    { id: 'SHORTLIST', label: '2. Shortlist' },
-    { id: 'COMPARE', label: '3. Compare' },
-    { id: 'TEST_DRIVE', label: '4. Test Drive' },
-    { id: 'FINANCE', label: '5. Finance' },
-    { id: 'PURCHASE', label: '6. Purchase' }
+    { id: 'RESEARCH', label: 'Research' },
+    { id: 'SHORTLIST', label: 'Shortlist' },
+    { id: 'COMPARE', label: 'Compare' },
+    { id: 'TEST_DRIVE', label: 'Test Drive' },
+    { id: 'FINANCE', label: 'Finance' },
+    { id: 'PURCHASE', label: 'Purchase' }
   ];
 
+  const activeStageIndex = Math.max(
+    0,
+    journeyStages.findIndex(s => s.id === purchaseStage)
+  );
+
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-      
+    <div className="driveiq-page">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-2">
-            <Bookmark className="w-7 h-7 text-cyan-400 fill-cyan-400/20" />
-            My Garage Command Center
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 type-meta font-semibold uppercase tracking-wider">
+            <Bookmark className="w-3.5 h-3.5" /> Personal Buying Workspace
+          </div>
+          <h1 className="type-hero text-white">
+            My <span className="text-cyan-400">Garage</span>
           </h1>
-          <p className="text-xs text-slate-400">Personalized dashboard tracking your vehicle shortlist, test drives, and buying journey.</p>
+          <p className="type-body text-slate-400">
+            Track your shortlisted cars, comparison queue, scheduled test drives, and buying journey stage.
+          </p>
         </div>
 
-        <Link
-          to="/find-my-car"
-          className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-all flex items-center gap-2 shadow-lg shadow-cyan-500/20 w-fit"
-        >
-          <Sliders className="w-4 h-4" /> Re-Run AI Finder Wizard
+        <Link to="/find-my-car" className="btn-driveiq btn-driveiq-primary w-full md:w-auto shrink-0">
+          <Sliders className="w-4 h-4" /> Re-Run Finder Wizard
         </Link>
       </div>
 
       {/* 6-STAGE PURCHASE JOURNEY TRACKER */}
-      <div className="glass-panel p-6 rounded-3xl border border-slate-800 space-y-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
-          Interactive Purchase Journey Tracker
-        </h3>
+      <div className="card-level-3 p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="type-meta font-semibold uppercase tracking-wider text-slate-400">
+            Purchase Journey Tracker
+          </h2>
+          <span className="type-meta text-cyan-400 font-semibold tabular-nums">
+            Stage {activeStageIndex + 1} of {journeyStages.length}
+          </span>
+        </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {journeyStages.map((stg, idx) => {
             const isActive = purchaseStage === stg.id;
+            const isCompleted = idx < activeStageIndex;
 
             return (
               <button
+                type="button"
                 key={stg.id}
                 onClick={() => setPurchaseStage(stg.id)}
-                className={`p-3 rounded-2xl border text-center font-bold text-xs transition-all ${
+                className={`p-3 rounded-2xl border text-center font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   isActive
                     ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-lg shadow-cyan-500/20'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
+                    : isCompleted
+                    ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
+                    : 'card-level-1 text-slate-400 hover:text-white'
                 }`}
               >
-                {stg.label}
+                {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+                <span>
+                  {idx + 1}. {stg.label}
+                </span>
               </button>
             );
           })}
@@ -79,23 +106,90 @@ export const GaragePage: React.FC = () => {
       </div>
 
       {/* ACTIVE USER PROFILE SUMMARY CARD */}
-      <div className="glass-panel p-6 rounded-3xl border border-slate-800 grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono">
-        <div>
-          <span className="text-slate-500 block uppercase font-bold">BUDGET TARGET</span>
-          <span className="text-base font-extrabold text-cyan-400">₹{userProfile.budgetLakhs} Lakhs</span>
+      <div className="card-level-2 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+        <div className="card-level-1 p-3.5 space-y-1">
+          <span className="text-slate-400 block uppercase font-bold text-[10px]">Budget Target</span>
+          <span className="text-lg font-black text-cyan-400">₹{userProfile.budgetLakhs} Lakhs</span>
         </div>
-        <div>
-          <span className="text-slate-500 block uppercase font-bold">POWERTRAIN & FUEL</span>
-          <span className="text-base font-extrabold text-white">{userProfile.fuelPreference} / {userProfile.transmissionPreference}</span>
+        <div className="card-level-1 p-3.5 space-y-1">
+          <span className="text-slate-400 block uppercase font-bold text-[10px]">Powertrain & Fuel</span>
+          <span className="text-base font-extrabold text-white">
+            {userProfile.fuelPreference} / {userProfile.transmissionPreference}
+          </span>
         </div>
-        <div>
-          <span className="text-slate-500 block uppercase font-bold">USAGE PATTERN</span>
-          <span className="text-base font-extrabold text-emerald-400">{userProfile.monthlyKm} km/mo ({userProfile.cityPercentage}% City)</span>
+        <div className="card-level-1 p-3.5 space-y-1">
+          <span className="text-slate-400 block uppercase font-bold text-[10px]">Usage Pattern</span>
+          <span className="text-base font-extrabold text-emerald-400">
+            {userProfile.monthlyKm.toLocaleString('en-IN')} km/mo ({userProfile.cityPercentage}% City)
+          </span>
         </div>
-        <div>
-          <span className="text-slate-500 block uppercase font-bold">FAMILY & BOOT</span>
-          <span className="text-base font-extrabold text-amber-400">{userProfile.familySize} Members • {userProfile.bootRequirement} Boot</span>
+        <div className="card-level-1 p-3.5 space-y-1">
+          <span className="text-slate-400 block uppercase font-bold text-[10px]">Family & Boot</span>
+          <span className="text-base font-extrabold text-amber-400">
+            {userProfile.familySize} Members • {userProfile.bootRequirement}
+          </span>
         </div>
+      </div>
+
+      {/* COMPARE QUEUE SECTION */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-black text-white flex items-center gap-2">
+            <GitCompare className="w-5 h-5 text-cyan-400" /> Compare Queue ({comparedCars.length})
+          </h2>
+          {comparedCars.length > 0 && (
+            <Link to="/compare" className="btn-driveiq btn-driveiq-secondary !py-2 !px-4 !text-xs gap-1.5">
+              Open Side-by-Side Compare <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+        </div>
+
+        {comparedCars.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {comparedCars.map(car => {
+              const route =
+                car.canonicalRoute ||
+                getVehicleCanonicalRoute(car.brand, car.name, car.slug, car.brandSlug);
+              return (
+                <div key={car.id} className="card-level-2 p-3.5 flex items-center gap-3.5">
+                  <Link
+                    to={route}
+                    className="w-24 aspect-[16/10] rounded-xl overflow-hidden bg-[#05070D] border border-white/10 shrink-0"
+                  >
+                    <VehicleImage src={car.images.hero || car.image} alt={car.name} objectFit="contain" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[10px] font-mono font-bold uppercase text-cyan-400 block">
+                      {car.brand}
+                    </span>
+                    <Link to={route} className="text-sm font-extrabold text-white truncate block hover:text-cyan-400">
+                      {car.name}
+                    </Link>
+                    <span className="text-[11px] font-mono text-emerald-400">
+                      ₹{car.startingPriceLakhs}L – ₹{car.maxPriceLakhs}L
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleCompare(car.id)}
+                    aria-label={`Remove ${car.name} from compare queue`}
+                    className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                    title="Remove from compare"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="card-level-1 py-8 px-4 text-center space-y-3">
+            <p className="text-xs text-slate-400">No vehicles queued for comparison yet.</p>
+            <Link to="/compare" className="btn-driveiq btn-driveiq-secondary !py-2 !px-4 !text-xs gap-1.5">
+              <GitCompare className="w-3.5 h-3.5 text-cyan-400" /> Go to Compare
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* SHORTLISTED CARS SECTION */}
@@ -111,8 +205,13 @@ export const GaragePage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="py-8 text-center text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800">
-            <p className="text-xs font-medium">Your shortlist is empty. Explore cars and click the bookmark button to save them here.</p>
+          <div className="card-level-1 py-10 px-4 text-center space-y-3">
+            <p className="text-xs text-slate-400">
+              Your shortlist is empty. Explore the catalogue and click the bookmark icon on any vehicle.
+            </p>
+            <Link to="/cars" className="btn-driveiq btn-driveiq-primary !py-2 !px-4 !text-xs gap-1.5">
+              <Compass className="w-3.5 h-3.5" /> Explore Cars
+            </Link>
           </div>
         )}
       </div>
@@ -126,28 +225,35 @@ export const GaragePage: React.FC = () => {
         {testDrives.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {testDrives.map(td => (
-              <div key={td.id} className="glass-card p-4 rounded-2xl border border-slate-800 space-y-2 text-xs font-mono">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-white text-sm">{td.carName}</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] uppercase font-bold">
+              <div key={td.id} className="card-level-2 p-5 space-y-2.5 text-xs font-mono">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-white text-sm font-sans">{td.carName}</span>
+                  <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] uppercase font-bold">
                     {td.status}
                   </span>
                 </div>
                 <p className="text-slate-400">{td.variantName}</p>
-                <div className="flex items-center justify-between text-slate-300 pt-1 border-t border-slate-800">
-                  <span>📅 {td.preferredDate} ({td.preferredTime})</span>
-                  <span>📍 {td.city}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-slate-300 pt-2 border-t border-white/10">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+                    {td.preferredDate} ({td.preferredTime})
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                    {td.city}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="py-8 text-center text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800">
-            <p className="text-xs font-medium">No test drives requested yet. Request a test drive directly from any car page.</p>
+          <div className="card-level-1 py-8 px-4 text-center space-y-1">
+            <p className="text-xs text-slate-400">
+              No test drives requested yet. Schedule one directly from any vehicle detail page.
+            </p>
           </div>
         )}
       </div>
-
     </div>
   );
 };

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { vehicleDb } from '../data/db/vehicleDatabase';
 import { MODELS_DB } from '../data/db/models';
-import { Database, ShieldCheck, Cpu, CheckCircle, AlertTriangle, Info, RefreshCw } from 'lucide-react';
+import { Database, CheckCircle } from 'lucide-react';
 
 export const DatabaseHealthPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -15,7 +15,7 @@ export const DatabaseHealthPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="driveiq-page">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -34,7 +34,7 @@ export const DatabaseHealthPage: React.FC = () => {
 
         <Link
           to="/cars"
-          className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-900 border border-slate-800 hover:text-white"
+          className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-900 border border-[var(--border-subtle)] hover:text-white"
         >
           View Public Cars Catalog →
         </Link>
@@ -42,33 +42,33 @@ export const DatabaseHealthPage: React.FC = () => {
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 font-mono text-xs">
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">TOTAL BRANDS</span>
           <span className="text-xl font-black text-cyan-400">{health.totalBrands}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">TOTAL MODELS</span>
           <span className="text-xl font-black text-white">{health.totalModels}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">TOTAL VARIANTS</span>
           <span className="text-xl font-black text-emerald-400">{health.totalVariants}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">ELECTRIC (EVs)</span>
           <span className="text-xl font-black text-indigo-400">{health.totalEVs}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">CURRENT MODELS</span>
           <span className="text-xl font-black text-emerald-400">{health.currentModelsCount}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">DISCONTINUED</span>
           <span className="text-xl font-black text-amber-400">{health.discontinuedModelsCount}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-1">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-[var(--border-subtle)] text-center space-y-1">
           <span className="text-[10px] text-slate-500 block">UPCOMING</span>
-          <span className="text-xl font-black text-purple-400">{health.upcomingModelsCount}</span>
+          <span className="text-xl font-bold text-blue-400 tabular-nums">{health.upcomingModelsCount}</span>
         </div>
         <div className="p-4 rounded-2xl bg-slate-900 border border-emerald-500/40 text-center space-y-1 bg-emerald-950/20">
           <span className="text-[10px] text-slate-500 block">HEALTH SCORE</span>
@@ -77,7 +77,7 @@ export const DatabaseHealthPage: React.FC = () => {
       </div>
 
       {/* CANONICAL ROUTE VALIDATION AUDIT CARD */}
-      <div className="glass-panel p-6 rounded-3xl border border-cyan-500/30 space-y-4">
+      <div className="glass-panel p-6 rounded-2xl border border-cyan-500/30 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-emerald-400" />
@@ -93,7 +93,7 @@ export const DatabaseHealthPage: React.FC = () => {
       </div>
 
       {/* Dataset Audit Table */}
-      <div className="glass-panel p-6 rounded-3xl border border-slate-800 space-y-6">
+      <div className="glass-panel p-6 rounded-2xl border border-[var(--border-subtle)] space-y-6">
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -109,7 +109,7 @@ export const DatabaseHealthPage: React.FC = () => {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold font-mono capitalize transition-all ${
                   statusFilter === stg
                     ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                    : 'bg-slate-950 text-slate-400 hover:text-white border border-[var(--border-subtle)]'
                 }`}
               >
                 {stg}
@@ -121,7 +121,7 @@ export const DatabaseHealthPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-950 border-b border-slate-800 font-mono text-slate-400">
+              <tr className="bg-slate-950 border-b border-[var(--border-subtle)] font-mono text-slate-400">
                 <th className="p-3">Model Name</th>
                 <th className="p-3">Market Status</th>
                 <th className="p-3">Body Type</th>
@@ -146,7 +146,7 @@ export const DatabaseHealthPage: React.FC = () => {
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                           : m.marketStatus === 'discontinued'
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                          : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                          : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
                       }`}>
                         {m.marketStatus}
                       </span>

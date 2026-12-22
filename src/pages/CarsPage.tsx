@@ -151,7 +151,7 @@ export const CarsPage: React.FC = () => {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 pb-28"
+      className="driveiq-page pb-28"
     >
       
       {/* Header */}
@@ -660,25 +660,26 @@ export const CarsPage: React.FC = () => {
 
       {/* FLOATING COMPARE DOCK */}
       {compareCars.length > 0 && (
-        <div className="fixed bottom-16 lg:bottom-4 left-4 right-4 z-30 max-w-4xl mx-auto">
-          <div className="glass-panel p-3 sm:p-4 rounded-2xl border border-cyan-500/40 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-              <span className="text-[11px] font-mono font-bold text-cyan-400 uppercase shrink-0 flex items-center gap-1">
+        <div className="fixed bottom-[68px] xl:bottom-4 left-3 right-3 z-30 max-w-4xl mx-auto">
+          <div className="card-level-3 p-3 sm:p-4 border border-cyan-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="type-meta font-semibold text-cyan-400 uppercase shrink-0 flex items-center gap-1">
                 <GitCompare className="w-3.5 h-3.5" /> Compare ({compareCars.length}/3):
               </span>
               {compareCars.map(car => (
                 <div
                   key={car.id}
-                  className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-950/90 border border-white/10 shrink-0"
+                  className="card-level-1 flex items-center gap-2 px-2.5 py-1.5 max-w-full"
                 >
-                  <div className="w-7 h-5 rounded overflow-hidden">
+                  <div className="w-7 h-5 rounded overflow-hidden shrink-0 bg-[#080D18]">
                     <VehicleImage src={car.images.hero || car.image} alt={car.name} />
                   </div>
-                  <span className="text-xs font-bold text-white">{car.name}</span>
+                  <span className="type-meta font-semibold text-white truncate max-w-[120px] sm:max-w-[160px]">{car.name}</span>
                   <button
+                    type="button"
                     onClick={() => toggleCompare(car.id)}
                     aria-label={`Remove ${car.name} from compare dock`}
-                    className="text-slate-400 hover:text-white"
+                    className="text-slate-400 hover:text-white cursor-pointer p-0.5 shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -688,14 +689,15 @@ export const CarsPage: React.FC = () => {
 
             <div className="flex items-center gap-2 shrink-0 justify-end">
               <button
+                type="button"
                 onClick={clearCompare}
-                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-900 border border-slate-800"
+                className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm"
               >
                 Clear
               </button>
               <Link
                 to="/compare"
-                className="btn-driveiq btn-driveiq-primary text-xs py-2 px-4 flex items-center gap-1.5"
+                className="btn-driveiq btn-driveiq-primary btn-driveiq-sm"
               >
                 Compare Now ({compareCars.length}) <ArrowRight className="w-3.5 h-3.5" />
               </Link>

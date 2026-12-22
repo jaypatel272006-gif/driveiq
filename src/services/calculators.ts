@@ -146,8 +146,6 @@ export function calculateFuelComparison(
   cngPriceRs: number = 76.5,
   evKwhPriceRs: number = 8.5
 ): FuelComparisonItem[] {
-  const annualKm = monthlyKm * 12;
-
   // Petrol (15 km/l)
   const petrolMonthlyCost = Math.round((monthlyKm / 15) * petrolPriceRs);
   // Diesel (18 km/l)

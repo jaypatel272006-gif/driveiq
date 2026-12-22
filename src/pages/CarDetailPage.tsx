@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { CARS_DATA } from '../data/cars';
 import { vehicleDb } from '../data/db/vehicleDatabase';
 import { convertModelToUIVehicle } from '../services/dataAdapter';
 import { useApp } from '../context/AppContext';
-import { ScoreRing } from '../components/ui/ScoreRing';
 import {
-  Shield,
-  Fuel,
-  Gauge,
   Sliders,
   Calculator,
   GitCompare,
@@ -16,9 +12,7 @@ import {
   CheckCircle,
   XCircle,
   Zap,
-  ArrowRight,
   ChevronRight,
-  Info,
   DollarSign
 } from 'lucide-react';
 
@@ -27,7 +21,6 @@ import { VehicleCard } from '../components/ui/VehicleCard';
 
 export const CarDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { toggleShortlist, isShortlisted, toggleCompare, isInCompare, openTestDriveModal } = useApp();
 
   // Flexible lookup by ID or slug
@@ -43,7 +36,7 @@ export const CarDetailPage: React.FC = () => {
   const similarCars = CARS_DATA.filter(c => c.id !== car.id && (c.bodyType === car.bodyType || c.brand === car.brand)).slice(0, 3);
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
+    <div className="driveiq-page">
       
       {/* Breadcrumb Navigation */}
       <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
@@ -55,7 +48,7 @@ export const CarDetailPage: React.FC = () => {
       </div>
 
       {/* Hero Vehicle Banner */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         {/* Gallery Image */}
         <div className="lg:col-span-7">
@@ -74,7 +67,7 @@ export const CarDetailPage: React.FC = () => {
           </div>
 
           {/* Quick Score Metrics */}
-          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-center font-mono">
+          <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950/80 border border-[var(--border-subtle)] text-center font-mono">
             <div>
               <span className="text-[10px] text-slate-400 block">SAFETY</span>
               <span className="text-lg font-black text-amber-400">{car.safetyScore}/100</span>
@@ -112,7 +105,7 @@ export const CarDetailPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--border-subtle)]">
             <button
               onClick={() => toggleCompare(car.id)}
               className={`text-xs font-semibold flex items-center gap-1 ${
@@ -131,8 +124,8 @@ export const CarDetailPage: React.FC = () => {
       </div>
 
       {/* VARIANT SELECTOR & SPECIFICATIONS MATRIX */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <h2 className="text-xl font-bold text-white">Variants & Detailed Specs</h2>
             <p className="text-xs text-slate-400">Select a specific variant trim to view exact powertrain & feature inclusions.</p>
@@ -147,7 +140,7 @@ export const CarDetailPage: React.FC = () => {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   selectedVariantId === v.id
                     ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                    : 'bg-slate-950 text-slate-400 hover:text-white border border-[var(--border-subtle)]'
                 }`}
               >
                 {v.name} (₹{v.priceLakhs}L)
@@ -158,7 +151,7 @@ export const CarDetailPage: React.FC = () => {
 
         {/* Selected Variant Active Details */}
         {activeVariant && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 font-mono text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-2xl bg-slate-950/80 border border-[var(--border-subtle)]/80 font-mono text-xs">
             <div>
               <span className="text-slate-500 block">VARIANT PRICE:</span>
               <span className="text-sm font-bold text-emerald-400">₹{activeVariant.priceLakhs} Lakhs</span>
@@ -187,27 +180,27 @@ export const CarDetailPage: React.FC = () => {
           <div className="space-y-3">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Technical Specifications</h3>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">Engine / Powertrain:</span>
                 <span className="text-white font-mono">{car.fuelTypes.join(', ')}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">Ground Clearance:</span>
                 <span className="text-white font-mono">{car.groundClearanceMm} mm</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">Boot Space Capacity:</span>
                 <span className="text-white font-mono">{car.bootSpaceLiters} Liters</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">NCAP Safety Rating:</span>
                 <span className="text-amber-400 font-bold font-mono">{car.ncapRating}-Star ({car.ncapTestAgency})</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">Annual Maintenance Est:</span>
                 <span className="text-emerald-400 font-mono">~₹{car.annualMaintenanceEstRs.toLocaleString()}/yr</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-slate-800/60">
+              <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
                 <span className="text-slate-400">5-Year Resale Retention:</span>
                 <span className="text-cyan-400 font-mono">{car.resaleValue5YrPercent}% Retention</span>
               </div>
@@ -219,22 +212,22 @@ export const CarDetailPage: React.FC = () => {
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Key Feature Matrix</h3>
             {activeVariant && (
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasSunroof ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasSunroof ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> Panoramic Sunroof
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasADAS ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasADAS ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> Level-2 ADAS
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasVentilatedSeats ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasVentilatedSeats ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> Ventilated Seats
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.has360Camera ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.has360Camera ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> 360 View Camera
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasWirelessCharger ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.hasWirelessCharger ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> Wireless Charger
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.airbagCount >= 6 ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                <div className={`p-2.5 rounded-xl border flex items-center gap-2 ${activeVariant.airbagCount >= 6 ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-500'}`}>
                   <CheckCircle className="w-4 h-4 shrink-0" /> {activeVariant.airbagCount} Airbags Standard
                 </div>
               </div>
@@ -249,7 +242,7 @@ export const CarDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Pros & Cons */}
-        <div className="lg:col-span-7 glass-panel p-6 rounded-3xl border border-slate-800 space-y-4">
+        <div className="lg:col-span-7 glass-panel p-6 rounded-2xl border border-[var(--border-subtle)] space-y-4">
           <h3 className="text-lg font-bold text-white">Pros & Cons Evaluation</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="space-y-2">
@@ -278,14 +271,14 @@ export const CarDetailPage: React.FC = () => {
         </div>
 
         {/* AI Verdict Card */}
-        <div className="lg:col-span-5 glass-panel p-6 rounded-3xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 space-y-4">
+        <div className="lg:col-span-5 glass-panel p-6 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 space-y-4">
           <div className="flex items-center gap-2 text-cyan-400 text-xs font-bold uppercase tracking-wider">
             <Zap className="w-4 h-4" /> AI Algorithmic Verdict
           </div>
           <p className="text-xs text-slate-200 leading-relaxed font-sans">
             "{car.aiVerdict}"
           </p>
-          <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+          <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
             <Link to={`/ownership?carId=${car.id}`} className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1">
               <Calculator className="w-3.5 h-3.5" /> Ownership Cost Tool
             </Link>

@@ -2,8 +2,7 @@ import React from 'react';
 import { Vehicle, UserProfile } from '../../types/car';
 import { generateWhyThisCarExplanation } from '../../services/whyThisCarEngine';
 import { calculateRecommendation } from '../../services/recommendationEngine';
-import { ScoreRing } from '../ui/ScoreRing';
-import { X, CheckCircle, AlertTriangle, Cpu, ArrowRight, BarChart2 } from 'lucide-react';
+import { X, CheckCircle, AlertTriangle, Cpu, BarChart2 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
 

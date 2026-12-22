@@ -68,7 +68,7 @@ export const VariantDetailPage: React.FC = () => {
       ];
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="driveiq-page">
       
       {/* Breadcrumb Hierarchy */}
       <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
@@ -82,7 +82,7 @@ export const VariantDetailPage: React.FC = () => {
       </div>
 
       {/* Variant Banner Header */}
-      <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 space-y-6">
+      <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">{brand.name} • {model.bodyType}</span>
@@ -100,7 +100,7 @@ export const VariantDetailPage: React.FC = () => {
         </div>
 
         {/* On-Road Price Breakdown */}
-        <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-xs">
+        <div className="p-4 rounded-2xl bg-slate-950/80 border border-[var(--border-subtle)] grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-xs">
           <div>
             <span className="text-slate-500 block text-[10px]">EX-SHOWROOM</span>
             <span className="text-sm font-bold text-emerald-400">₹{variant.price.exShowroomPriceLakhs} Lakhs</span>
@@ -120,7 +120,7 @@ export const VariantDetailPage: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-800">
+        <div className="flex flex-wrap gap-3 pt-4 border-t border-[var(--border-subtle)]">
           <button
             onClick={() => openTestDriveModal(model.id, `${brand.name} ${model.name}`, variant.name)}
             className="px-6 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/20"
@@ -130,7 +130,7 @@ export const VariantDetailPage: React.FC = () => {
           <button
             onClick={() => toggleShortlist(model.id)}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-              isSaved ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+              isSaved ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-300 hover:text-white'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5 fill-current" />
@@ -139,7 +139,7 @@ export const VariantDetailPage: React.FC = () => {
           <button
             onClick={() => toggleCompare(model.id)}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-              isCompared ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300 hover:text-white'
+              isCompared ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-300 hover:text-white'
             }`}
           >
             <GitCompare className="w-3.5 h-3.5" />
@@ -164,7 +164,7 @@ export const VariantDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Powertrain & Dimensions */}
-        <div className="lg:col-span-6 glass-card p-6 rounded-3xl border border-slate-800 space-y-6">
+        <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-[var(--border-subtle)] space-y-6">
           <div className="space-y-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center gap-2">
               <Gauge className="w-4 h-4 text-cyan-400" /> Powertrain & Performance
@@ -187,7 +187,7 @@ export const VariantDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-slate-800">
+          <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono">
               Dimensions & Ownership
             </h2>
@@ -202,7 +202,7 @@ export const VariantDetailPage: React.FC = () => {
         </div>
 
         {/* Features & Safety */}
-        <div className="lg:col-span-6 glass-card p-6 rounded-3xl border border-slate-800 space-y-5">
+        <div className="lg:col-span-6 glass-card p-6 rounded-2xl border border-[var(--border-subtle)] space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center gap-2">
               <Shield className="w-4 h-4 text-blue-400" /> Safety & Equipment List
@@ -219,7 +219,7 @@ export const VariantDetailPage: React.FC = () => {
                 className={`p-3 rounded-xl border flex items-center gap-2 ${
                   feat.available
                     ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-500'
+                    : 'bg-slate-950/60 border-[var(--border-subtle)] text-slate-500'
                 }`}
               >
                 {feat.available ? (
@@ -234,7 +234,7 @@ export const VariantDetailPage: React.FC = () => {
 
           {/* Sibling Variants Switcher */}
           {variants.length > 1 && (
-            <div className="pt-4 border-t border-slate-800 space-y-3">
+            <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5 text-cyan-400" /> Other Trims of {model.name}
               </h3>
@@ -246,7 +246,7 @@ export const VariantDetailPage: React.FC = () => {
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                       v.id === variant.id
                         ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                        : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-cyan-500/40'
+                        : 'bg-slate-950 text-slate-300 border-[var(--border-subtle)] hover:border-cyan-500/40'
                     }`}
                   >
                     {v.name} (₹{v.price.exShowroomPriceLakhs}L)

@@ -16,7 +16,10 @@ export const MobileNav: React.FC = () => {
   ];
 
   return (
-    <nav aria-label="Mobile Navigation" className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-2 py-2 flex items-center justify-around">
+    <nav
+      aria-label="Mobile Navigation"
+      className="xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0D1422]/95 backdrop-blur-md border-t border-[var(--border-subtle)] px-2 py-1.5 flex items-center justify-around"
+    >
       {mobileItems.map(item => {
         const isActive = location.pathname === item.path;
         const Icon = item.icon;
@@ -25,23 +28,23 @@ export const MobileNav: React.FC = () => {
           <Link
             key={item.path}
             to={item.path}
-            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl transition-all ${
+            className={`relative flex flex-col items-center justify-center gap-1 min-w-[60px] min-h-[48px] px-2 rounded-xl transition-colors ${
               isActive
-                ? 'text-cyan-400 font-bold'
+                ? 'text-cyan-400 font-semibold'
                 : item.highlight
-                ? 'text-emerald-400 font-bold'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'text-emerald-400 font-semibold'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
             <div className="relative">
               <Icon className="w-5 h-5" />
               {item.badge !== undefined && item.badge > 0 && (
-                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full text-[9px] font-extrabold bg-cyan-500 text-slate-950">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold bg-[#2563EB] text-white flex items-center justify-center tabular-nums">
                   {item.badge}
                 </span>
               )}
             </div>
-            <span className="text-[10px] uppercase tracking-wider">{item.label}</span>
+            <span className="text-[11px] leading-none">{item.label}</span>
           </Link>
         );
       })}
