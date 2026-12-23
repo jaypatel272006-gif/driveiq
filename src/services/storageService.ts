@@ -7,8 +7,44 @@ const KEYS = {
   COMPARE: 'driveiq_compare_ids',
   TEST_DRIVES: 'driveiq_test_drives',
   PURCHASE_STAGE: 'driveiq_purchase_stage',
-  SAVED_CALCS: 'driveiq_saved_calcs'
+  SAVED_CALCS: 'driveiq_saved_calcs',
+  WIZARD_PROGRESS: 'driveiq_wizard_progress_v1'
 };
+
+export interface SavedWizardProgress {
+  version: 1;
+  step: number;
+  profile: UserProfile;
+  updatedAt: string;
+}
+
+const VALID_STEPS_MIN = 1;
+const VALID_STEPS_MAX = 5;
+
+function isValidNumber(n: unknown, min: number, max: number): n is number {
+  return typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
+}
+
+function sanitizeWizardProfile(raw: unknown): UserProfile | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<UserProfile>;
+  if (!isValidNumber(r.budgetLakhs, 5, 100)) return null;
+  if (!isValidNumber(r.monthlyKm, 100, 10000)) return null;
+  if (!isValidNumber(r.cityPercentage, 0, 100)) return null;
+  if (!isValidNumber(r.highwayPercentage, 0, 100)) return null;
+  if (!Array.isArray(r.priorities) || r.priorities.length === 0) return null;
+
+  return {
+    ...DEFAULT_USER_PROFILE,
+    ...r,
+    bodyPreferences: Array.isArray(r.bodyPreferences) ? r.bodyPreferences : DEFAULT_USER_PROFILE.bodyPreferences,
+    fuelPreferences: Array.isArray(r.fuelPreferences) ? r.fuelPreferences : DEFAULT_USER_PROFILE.fuelPreferences,
+    transmissionPreferences: Array.isArray(r.transmissionPreferences)
+      ? r.transmissionPreferences
+      : DEFAULT_USER_PROFILE.transmissionPreferences,
+    desiredFeatures: Array.isArray(r.desiredFeatures) ? r.desiredFeatures : []
+  };
+}
 
 export const DEFAULT_USER_PROFILE: UserProfile = {
   budgetLakhs: 15,
@@ -61,6 +97,60 @@ export const storageService = {
   },
   saveProfile(profile: UserProfile): void {
     localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+  },
+
+  getWizardProgress(): SavedWizardProgress | null {
+    try {
+      const raw = localStorage.getItem(KEYS.WIZARD_PROGRESS);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<SavedWizardProgress>;
+      if (parsed.version !== 1) {
+        localStorage.removeItem(KEYS.WIZARD_PROGRESS);
+        return null;
+      }
+      if (!isValidNumber(parsed.step, VALID_STEPS_MIN, VALID_STEPS_MAX)) {
+        localStorage.removeItem(KEYS.WIZARD_PROGRESS);
+        return null;
+      }
+      const cleanProfile = sanitizeWizardProfile(parsed.profile);
+      if (!cleanProfile) {
+        localStorage.removeItem(KEYS.WIZARD_PROGRESS);
+        return null;
+      }
+      return {
+        version: 1,
+        step: Math.round(parsed.step),
+        profile: cleanProfile,
+        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString()
+      };
+    } catch {
+      try {
+        localStorage.removeItem(KEYS.WIZARD_PROGRESS);
+      } catch {
+        // ignore storage errors
+      }
+      return null;
+    }
+  },
+  saveWizardProgress(step: number, profile: UserProfile): void {
+    try {
+      const payload: SavedWizardProgress = {
+        version: 1,
+        step: Math.min(VALID_STEPS_MAX, Math.max(VALID_STEPS_MIN, Math.round(step))),
+        profile,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(KEYS.WIZARD_PROGRESS, JSON.stringify(payload));
+    } catch {
+      // ignore quota/private-mode storage errors
+    }
+  },
+  clearWizardProgress(): void {
+    try {
+      localStorage.removeItem(KEYS.WIZARD_PROGRESS);
+    } catch {
+      // ignore storage errors
+    }
   },
 
   getShortlist(): string[] {
