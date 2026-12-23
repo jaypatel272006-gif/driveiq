@@ -423,7 +423,7 @@ export const ComparePage: React.FC = () => {
           },
           {
             key: 'warranty',
-            label: 'Factory Warranty',
+            label: 'Company Warranty',
             values: selectedVehicles.map(
               v => `${v.warrantyYears} Yrs / ${v.warrantyKm.toLocaleString('en-IN')} km`
             )

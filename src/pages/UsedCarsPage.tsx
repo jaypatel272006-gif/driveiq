@@ -134,15 +134,15 @@ export const UsedCarsPage: React.FC = () => {
               <span className="text-emerald-400 font-bold">₹{new5YrMaintRs.toLocaleString('en-IN')}</span>
             </div>
             <div className="spec-row">
-              <span className="text-slate-400">Factory Warranty</span>
-              <span className="text-emerald-400 font-bold">3 Yrs / 100,000 km</span>
+              <span className="text-slate-400">Company Warranty</span>
+              <span className="text-emerald-400 font-bold">{car.warrantyYears} Yrs / {car.warrantyKm.toLocaleString('en-IN')} km</span>
             </div>
           </div>
 
           <div className="card-level-1 p-3.5 text-xs text-slate-300 space-y-2">
             <div className="flex items-center gap-2 text-emerald-400">
               <CheckCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>Full factory warranty & latest safety/infotainment updates</span>
+              <span>Full company warranty & latest safety/infotainment updates</span>
             </div>
             <div className="flex items-center gap-2 text-slate-400">
               <CheckCircle className="w-3.5 h-3.5 shrink-0" />
@@ -174,7 +174,7 @@ export const UsedCarsPage: React.FC = () => {
               <span className="text-amber-400 font-bold">₹{used5YrMaintRs.toLocaleString('en-IN')}</span>
             </div>
             <div className="spec-row">
-              <span className="text-slate-400">Factory Warranty</span>
+              <span className="text-slate-400">Company Warranty</span>
               <span className="text-amber-400 font-bold">Expired / Extended Only</span>
             </div>
           </div>
@@ -199,7 +199,7 @@ export const UsedCarsPage: React.FC = () => {
           DriveIQ Financial Verdict
         </h3>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Buying a {usedAgeYears}-year-old used <strong>{car.name}</strong> saves you <strong>₹{priceSavingsLakhs} Lakhs</strong> upfront with lower subsequent depreciation (total 5-year depreciation + maintenance delta of ~<strong>₹{(Math.abs(net5YrDelta) / 100000).toFixed(2)} Lakhs</strong>). If you drive <strong>&gt;1,500 km/month</strong> or prioritize factory warranty peace of mind, <strong>Brand New</strong> justifies the premium.
+          Buying a {usedAgeYears}-year-old used <strong>{car.name}</strong> saves you <strong>₹{priceSavingsLakhs} Lakhs</strong> upfront with lower subsequent depreciation (total 5-year depreciation + maintenance delta of ~<strong>₹{(Math.abs(net5YrDelta) / 100000).toFixed(2)} Lakhs</strong>). If you drive <strong>&gt;1,500 km/month</strong> or prioritize company warranty peace of mind, <strong>Brand New</strong> justifies the premium.
         </p>
       </div>
     </div>

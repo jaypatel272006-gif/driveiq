@@ -296,7 +296,7 @@ export const ModelDetailPage: React.FC = () => {
                     <span className="text-white">{model.seatingCapacity} Passengers</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-[var(--border-subtle)]/60">
-                    <span className="text-slate-400">Factory Warranty:</span>
+                    <span className="text-slate-400">Company Warranty:</span>
                     <span className="text-emerald-400 font-bold">{ownership.warrantyYears} Years / {ownership.warrantyKm.toLocaleString()} km</span>
                   </div>
                 </div>

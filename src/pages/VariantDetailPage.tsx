@@ -205,7 +205,7 @@ export const VariantDetailPage: React.FC = () => {
               <div className="spec-row"><span className="text-slate-400">Boot Space</span><span className="text-cyan-400 font-bold">{variant.specifications.bootSpaceLiters || 400} Liters</span></div>
               <div className="spec-row"><span className="text-slate-400">Annual Maintenance Est.</span><span className="text-emerald-400 font-bold">~₹{ownership.annualMaintenanceEstRs.toLocaleString()}/yr</span></div>
               <div className="spec-row"><span className="text-slate-400">5-Year Resale Retention</span><span className="text-cyan-400 font-bold">{resale.resaleAfter5YearsPercent}%</span></div>
-              <div className="spec-row"><span className="text-slate-400">Factory Warranty</span><span className="text-white">{ownership.warrantyYears} Years / {ownership.warrantyKm.toLocaleString()} km</span></div>
+              <div className="spec-row"><span className="text-slate-400">Company Warranty</span><span className="text-white">{ownership.warrantyYears} Years / {ownership.warrantyKm.toLocaleString()} km</span></div>
             </div>
           </div>
         </div>
