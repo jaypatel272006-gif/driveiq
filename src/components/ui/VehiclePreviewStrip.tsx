@@ -28,11 +28,11 @@ export const VehiclePreviewStrip: React.FC<VehiclePreviewStripProps> = ({ vehicl
           objectFit="contain"
           loading="lazy"
         />
-        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#080D18]/85 border border-white/15 text-[11px] font-semibold text-[#22D3EE] backdrop-blur-md">
+        <span className="stage-chip absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold">
           {vehicle.bodyType}
         </span>
-        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#080D18]/85 border border-amber-500/35 text-[11px] font-semibold text-amber-300 backdrop-blur-md inline-flex items-center gap-1 tabular-nums">
-          <Shield className="w-3.5 h-3.5 text-amber-400" />
+        <span className="stage-chip-estimated absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 tabular-nums">
+          <Shield className="w-3.5 h-3.5" />
           {vehicle.ncapRating}★
         </span>
       </div>

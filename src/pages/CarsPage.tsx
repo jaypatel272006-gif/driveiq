@@ -731,9 +731,10 @@ export const CarsPage: React.FC = () => {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
                 aria-label="Close Filter Sheet"
-                className="p-2 rounded-lg text-slate-400 hover:text-white bg-white/5"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg card-level-1 text-slate-300 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

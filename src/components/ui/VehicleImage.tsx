@@ -87,10 +87,9 @@ export const VehicleImage: React.FC<VehicleImageProps> = ({
   if (hasError || !activeSrc) {
     return (
       <div
-        className={`w-full h-full ${aspectRatio || ''} min-h-[140px] bg-gradient-to-br from-[#0A101D] via-[#070B14] to-[#05070D] border border-white/10 rounded-xl flex flex-col items-center justify-center text-center p-5 space-y-2.5 relative overflow-hidden select-none`}
+        className={`w-full h-full ${aspectRatio || ''} min-h-[140px] card-level-1 rounded-xl flex flex-col items-center justify-center text-center p-5 space-y-2.5 relative overflow-hidden select-none`}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(6,182,212,0.12)_0%,transparent_70%)] pointer-events-none" />
-        <div className="p-3 rounded-2xl bg-slate-900/90 border border-white/10 text-cyan-400 shadow-inner">
+        <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400">
           <Car className="w-7 h-7" />
         </div>
         <div className="space-y-1 z-10">
@@ -102,7 +101,7 @@ export const VehicleImage: React.FC<VehicleImageProps> = ({
             Image Source Unavailable
           </span>
         </div>
-        <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-slate-900 border border-white/10 text-slate-400">
+        <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-slate-500/10 border border-[var(--border-subtle)] text-slate-400">
           {fallbackSubtitle}
         </span>
       </div>

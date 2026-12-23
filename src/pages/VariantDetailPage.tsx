@@ -120,42 +120,51 @@ export const VariantDetailPage: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap gap-3 pt-4 border-t border-[var(--border-subtle)]">
+        <div className="flex flex-wrap gap-2.5 pt-4 border-t border-[var(--border-subtle)]">
           <button
+            type="button"
             onClick={() => openTestDriveModal(model.id, `${brand.name} ${model.name}`, variant.name)}
-            className="px-6 py-2.5 rounded-xl text-xs font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-md shadow-cyan-500/20"
+            className="btn-driveiq btn-driveiq-primary btn-driveiq-sm"
           >
             Request Test Drive for this Trim →
           </button>
           <button
+            type="button"
+            aria-pressed={isSaved}
             onClick={() => toggleShortlist(model.id)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-              isSaved ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-300 hover:text-white'
+            className={`btn-driveiq btn-driveiq-sm border ${
+              isSaved
+                ? 'bg-amber-500 border-amber-400 text-slate-950 hover:bg-amber-400'
+                : 'btn-driveiq-secondary'
             }`}
           >
-            <Bookmark className="w-3.5 h-3.5 fill-current" />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
             {isSaved ? 'Saved in Garage' : 'Save Model'}
           </button>
           <button
+            type="button"
+            aria-pressed={isCompared}
             onClick={() => toggleCompare(model.id)}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-              isCompared ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-slate-950 border-[var(--border-subtle)] text-slate-300 hover:text-white'
+            className={`btn-driveiq btn-driveiq-sm border ${
+              isCompared
+                ? 'bg-[#2563EB] border-blue-400 text-white hover:bg-[#1D4ED8]'
+                : 'btn-driveiq-secondary'
             }`}
           >
-            <GitCompare className="w-3.5 h-3.5" />
+            <GitCompare className="w-4 h-4" />
             {isCompared ? 'In Compare' : 'Compare'}
           </button>
           <Link
             to={`/finance?carId=${model.id}`}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-amber-300 bg-amber-950/60 border border-amber-500/40 hover:bg-amber-900/60 flex items-center gap-1.5"
+            className="btn-driveiq btn-driveiq-sm border bg-amber-500/15 border-amber-500/40 text-amber-400 hover:bg-amber-500/25"
           >
-            <DollarSign className="w-3.5 h-3.5" /> Calculate EMI
+            <DollarSign className="w-4 h-4" /> Calculate EMI
           </Link>
           <Link
             to={`/ownership?carId=${model.id}`}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/40 hover:bg-emerald-900/60 flex items-center gap-1.5"
+            className="btn-driveiq btn-driveiq-sm border bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25"
           >
-            <Calculator className="w-3.5 h-3.5" /> 5-Yr Ownership
+            <Calculator className="w-4 h-4" /> 5-Yr Ownership
           </Link>
         </div>
       </div>

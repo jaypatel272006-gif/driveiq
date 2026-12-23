@@ -50,7 +50,7 @@ export const VehicleGallery: React.FC<VehicleGalleryProps> = ({ images, vehicleN
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute bottom-3.5 left-3.5 bg-[#05070D]/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 text-xs font-mono font-bold text-cyan-400">
+        <div className="stage-chip absolute bottom-3.5 left-3.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold">
           {angles.find(a => a.key === activeKey)?.label || 'Hero View'}
         </div>
       </div>
@@ -64,10 +64,10 @@ export const VehicleGallery: React.FC<VehicleGalleryProps> = ({ images, vehicleN
               type="button"
               onClick={() => setActiveKey(img.key)}
               aria-label={`View ${vehicleName} ${img.label}`}
-              className={`relative flex-shrink-0 w-24 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all ${
+              className={`relative flex-shrink-0 w-24 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                 activeKey === img.key
                   ? 'border-cyan-400 scale-[1.03] shadow-lg shadow-cyan-500/20'
-                  : 'border-slate-800 opacity-65 hover:opacity-100'
+                  : 'border-[var(--border-subtle)] opacity-70 hover:opacity-100'
               }`}
             >
               <VehicleImage

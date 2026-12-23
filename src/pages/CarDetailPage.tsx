@@ -88,35 +88,47 @@ export const CarDetailPage: React.FC = () => {
           </p>
 
           {/* Primary Action Buttons */}
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <button
+              type="button"
               onClick={() => openTestDriveModal(car.id, car.name, activeVariant?.name)}
-              className="py-3 rounded-xl text-xs font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20"
+              className="btn-driveiq btn-driveiq-primary w-full"
             >
               Request Test Drive →
             </button>
             <button
+              type="button"
+              aria-pressed={isSaved}
               onClick={() => toggleShortlist(car.id)}
-              className={`py-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
-                isSaved ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-slate-800 border-slate-700 text-white'
+              className={`btn-driveiq w-full border ${
+                isSaved
+                  ? 'bg-amber-500 border-amber-400 text-slate-950 hover:bg-amber-400'
+                  : 'btn-driveiq-secondary'
               }`}
             >
-              <Bookmark className="w-4 h-4 fill-current" />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               {isSaved ? 'Saved in Garage' : 'Save to Garage'}
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-3 border-t border-[var(--border-subtle)]">
             <button
+              type="button"
+              aria-pressed={isCompared}
               onClick={() => toggleCompare(car.id)}
-              className={`text-xs font-semibold flex items-center gap-1 ${
-                isCompared ? 'text-cyan-400' : 'text-slate-400 hover:text-white'
+              className={`btn-driveiq btn-driveiq-sm border ${
+                isCompared
+                  ? 'bg-[#2563EB] border-blue-400 text-white hover:bg-[#1D4ED8]'
+                  : 'btn-driveiq-secondary'
               }`}
             >
-              <GitCompare className="w-4 h-4" /> {isCompared ? 'In Comparison Matrix' : 'Add to Compare'}
+              <GitCompare className="w-4 h-4" /> {isCompared ? 'In Compare Matrix' : 'Add to Compare'}
             </button>
-            <Link to={`/variants?carId=${car.id}`} className="text-emerald-400 font-bold hover:underline flex items-center gap-1">
-              <Sliders className="w-4 h-4" /> Find Exact Variant
+            <Link
+              to={`/variants?carId=${car.id}`}
+              className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm"
+            >
+              <Sliders className="w-4 h-4 text-emerald-400" /> Find Exact Variant
             </Link>
           </div>
 
@@ -137,11 +149,13 @@ export const CarDetailPage: React.FC = () => {
             {car.variants.map(v => (
               <button
                 key={v.id}
+                type="button"
+                aria-pressed={selectedVariantId === v.id}
                 onClick={() => setSelectedVariantId(v.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border ${
                   selectedVariantId === v.id
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-[var(--border-subtle)]'
+                    ? 'bg-[#2563EB] border-blue-400 text-white shadow-sm'
+                    : 'card-level-1 text-slate-300 hover:border-cyan-400/50 hover:text-white'
                 }`}
               >
                 {v.name} (₹{v.priceLakhs}L)

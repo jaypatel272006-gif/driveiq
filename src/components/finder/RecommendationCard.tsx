@@ -45,7 +45,7 @@ export const RecommendationCard: React.FC<RecommendationCardProps> = ({
               ? 'bg-emerald-500 text-slate-950'
               : rank === 2
               ? 'bg-[#22D3EE] text-slate-950'
-              : 'bg-[#080D18]/90 text-slate-200 border border-white/15'
+              : 'stage-chip'
           }`}
         >
           {rank === 1 ? 'Best Match' : `#${rank} Match`}

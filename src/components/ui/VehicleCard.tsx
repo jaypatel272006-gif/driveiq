@@ -70,15 +70,13 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
         {/* Top Badges & Action Icons (44px touch targets) */}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none z-10 gap-2">
           <div className="flex flex-wrap gap-1.5">
-            <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#080D18]/85 border border-white/15 text-[#22D3EE] backdrop-blur-md">
+            <span className="stage-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold">
               {vehicle.bodyType}
             </span>
             {vehicle.dataStatus && (
               <span
-                className={`px-2 py-1 rounded-lg text-[11px] font-semibold backdrop-blur-md uppercase tracking-wide ${
-                  vehicle.dataStatus === 'verified'
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
-                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'
+                className={`px-2 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wide ${
+                  vehicle.dataStatus === 'verified' ? 'stage-chip-verified' : 'stage-chip-estimated'
                 }`}
               >
                 {vehicle.dataStatus}
@@ -92,11 +90,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
               onClick={() => toggleShortlist(vehicle.id)}
               aria-label={isSaved ? `Remove ${vehicle.name} from Garage` : `Save ${vehicle.name} to Garage`}
               aria-pressed={isSaved}
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl backdrop-blur-md transition-colors border cursor-pointer ${
-                isSaved
-                  ? 'bg-amber-500 border-amber-400 text-slate-950'
-                  : 'bg-[#080D18]/85 border-white/20 text-slate-200 hover:border-amber-400/60'
-              }`}
+              className={`stage-icon-btn ${isSaved ? 'stage-icon-btn-saved' : 'stage-icon-btn-idle'}`}
               title={isSaved ? 'Saved in Garage' : 'Save to Garage'}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -106,11 +100,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
               onClick={() => toggleCompare(vehicle.id)}
               aria-label={isCompared ? `Remove ${vehicle.name} from comparison` : `Add ${vehicle.name} to comparison`}
               aria-pressed={isCompared}
-              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl backdrop-blur-md transition-colors border cursor-pointer ${
-                isCompared
-                  ? 'bg-[#2563EB] border-blue-400 text-white'
-                  : 'bg-[#080D18]/85 border-white/20 text-slate-200 hover:border-[#22D3EE]/60'
-              }`}
+              className={`stage-icon-btn ${isCompared ? 'stage-icon-btn-compared' : 'stage-icon-btn-idle'}`}
               title={isCompared ? 'In Compare List' : 'Add to Compare'}
             >
               <GitCompare className="w-4 h-4" />
@@ -120,11 +110,11 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
 
         {/* Optional Match Score Badge */}
         {showMatchScore && matchPercentage !== undefined && (
-          <div className="absolute bottom-3 right-3 backdrop-blur-md bg-[#080D18]/90 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-2 z-10">
+          <div className="stage-chip absolute bottom-3 right-3 rounded-xl px-3 py-1.5 flex items-center gap-2 z-10">
             <ScoreRing score={matchPercentage} size={28} strokeWidth={3} />
             <div className="text-left">
-              <span className="text-[10px] text-slate-300 block uppercase font-medium">Match</span>
-              <span className="text-xs font-bold text-[#22D3EE] tabular-nums">{matchPercentage}%</span>
+              <span className="text-[10px] opacity-80 block uppercase font-semibold">Match</span>
+              <span className="text-xs font-bold tabular-nums">{matchPercentage}%</span>
             </div>
           </div>
         )}

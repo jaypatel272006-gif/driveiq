@@ -291,8 +291,14 @@ html.light .text-slate-400 {
 }
 
 html.light .text-cyan-400,
-html.light .text-cyan-300 {
+html.light .text-cyan-300,
+html.light .text-\[\#22D3EE\] {
   color: #0284C7;
+}
+
+html.light .text-blue-400,
+html.light .text-blue-300 {
+  color: #1D4ED8;
 }
 
 html.light .text-emerald-400,
@@ -303,6 +309,15 @@ html.light .text-emerald-300 {
 html.light .text-amber-400,
 html.light .text-amber-300 {
   color: #B45309;
+}
+
+html.light .text-red-400,
+html.light .text-red-300 {
+  color: #DC2626;
+}
+
+html.light .hover\:text-white:hover {
+  color: #0F172A;
 }
 
 html.light .bg-slate-950,
@@ -317,8 +332,11 @@ html.light .bg-\[\#05070D\]\/85,
 html.light .bg-\[\#05070D\]\/80,
 html.light .bg-\[\#080C14\],
 html.light .bg-\[\#080D18\],
+html.light .bg-\[\#080D18\]\/98,
 html.light .bg-\[\#080D18\]\/95,
 html.light .bg-\[\#080D18\]\/90,
+html.light .bg-\[\#080D18\]\/85,
+html.light .bg-\[\#080D18\]\/60,
 html.light .bg-\[\#0D1422\],
 html.light .bg-\[\#0D1422\]\/95,
 html.light .bg-\[\#0D1422\]\/90 {
@@ -333,18 +351,191 @@ html.light .bg-\[\#111B2B\] {
   background-color: #FFFFFF;
 }
 
-html.light .border-slate-800,
-html.light .border-slate-900,
-html.light .border-white\/10,
-html.light .border-white\/5,
-html.light .border-white\/15 {
-  border-color: rgba(15, 23, 42, 0.12);
+html.light .bg-slate-800,
+html.light .bg-slate-800\/70,
+html.light .bg-slate-800\/40,
+html.light .bg-slate-700 {
+  background-color: #E2E8F0;
 }
 
-/* Preserve white text on solid primary blue / danger / emerald buttons in light mode */
+html.light .hover\:bg-slate-800:hover,
+html.light .hover\:bg-slate-800\/70:hover,
+html.light .hover\:bg-slate-800\/40:hover {
+  background-color: #CBD5E1;
+}
+
+html.light .bg-white\/5,
+html.light .hover\:bg-white\/5:hover {
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.1);
+}
+
+html.light .bg-emerald-950\/20,
+html.light .bg-emerald-950\/30,
+html.light .bg-emerald-950\/40,
+html.light .bg-emerald-950\/60 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.light .hover\:bg-emerald-900\/60:hover {
+  background-color: rgba(16, 185, 129, 0.24);
+}
+
+html.light .bg-amber-950\/60,
+html.light .bg-amber-950\/40 {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+html.light .hover\:bg-amber-900\/60:hover {
+  background-color: rgba(245, 158, 11, 0.26);
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-700,
+html.light .border-slate-900,
+html.light .border-white\/20,
+html.light .border-white\/15,
+html.light .border-white\/10,
+html.light .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+/* Preserve white text on solid primary blue / accent / danger buttons & badges in light mode */
 html.light .btn-driveiq-primary,
-html.light .bg-blue-600 {
+html.light .btn-driveiq-primary:hover,
+html.light .bg-blue-600,
+html.light .bg-blue-600 .text-white,
+html.light .bg-blue-700,
+html.light .bg-blue-700 .text-white,
+html.light .bg-\[\#2563EB\],
+html.light .bg-\[\#2563EB\] .text-white,
+html.light .bg-\[\#1D4ED8\],
+html.light .bg-\[\#1D4ED8\] .text-white,
+html.light .bg-cyan-600,
+html.light .bg-cyan-600 .text-white,
+html.light .bg-emerald-600,
+html.light .bg-emerald-600 .text-white,
+html.light .bg-teal-600,
+html.light .bg-teal-600 .text-white,
+html.light .bg-red-600,
+html.light .bg-red-600 .text-white,
+html.light .bg-rose-600,
+html.light .bg-rose-600 .text-white {
   color: #FFFFFF;
+}
+
+/* Keep dark studio image stages dark even in light mode */
+.studio-stage {
+  background-color: #080D18;
+}
+
+/* Overlay icon buttons (Save / Compare) on top of dark studio vehicle photography */
+.stage-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+}
+
+.stage-icon-btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.stage-icon-btn-idle {
+  background-color: rgba(8, 13, 24, 0.86);
+  border: 1px solid rgba(248, 250, 252, 0.24);
+  color: #F8FAFC;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+}
+
+.stage-icon-btn-idle:hover {
+  background-color: rgba(15, 23, 42, 0.96);
+  border-color: rgba(34, 211, 238, 0.7);
+  color: #FFFFFF;
+}
+
+html.light .stage-icon-btn-idle {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  color: #0F172A;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+}
+
+html.light .stage-icon-btn-idle:hover {
+  background-color: #FFFFFF;
+  border-color: rgba(37, 99, 235, 0.6);
+  color: #2563EB;
+}
+
+.stage-icon-btn-saved {
+  background-color: #F59E0B;
+  border: 1px solid #FBBF24;
+  color: #0F172A;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+}
+
+.stage-icon-btn-compared {
+  background-color: #2563EB;
+  border: 1px solid #60A5FA;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42);
+}
+
+/* Overlay metadata pills on top of dark studio vehicle photography */
+.stage-chip {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(8, 13, 24, 0.88);
+  border: 1px solid rgba(248, 250, 252, 0.18);
+  color: #22D3EE;
+}
+
+html.light .stage-chip {
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  color: #0F172A;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+}
+
+.stage-chip-verified {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6EE7B7;
+}
+
+html.light .stage-chip-verified {
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(5, 150, 105, 0.45);
+  color: #047857;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+}
+
+.stage-chip-estimated {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background-color: rgba(245, 158, 11, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #FCD34D;
+}
+
+html.light .stage-chip-estimated {
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  color: #B45309;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
 }
 
 /* ==========================================================================
@@ -418,12 +609,14 @@ html.light .bg-blue-600 {
 html.light .btn-driveiq-secondary {
   background-color: #FFFFFF;
   color: #0F172A;
-  border-color: rgba(15, 23, 42, 0.16);
+  border-color: rgba(15, 23, 42, 0.2);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 html.light .btn-driveiq-secondary:hover {
   background-color: #F1F5F9;
-  border-color: rgba(37, 99, 235, 0.4);
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #0F172A;
 }
 
 /* Ghost Button */
@@ -438,6 +631,15 @@ html.light .btn-driveiq-secondary:hover {
   color: var(--text-primary);
 }
 
+html.light .btn-driveiq-ghost {
+  color: #334155;
+}
+
+html.light .btn-driveiq-ghost:hover {
+  background-color: rgba(15, 23, 42, 0.08);
+  color: #0F172A;
+}
+
 /* Danger Button */
 .btn-driveiq-danger {
   background-color: rgba(239, 68, 68, 0.12);
@@ -446,8 +648,20 @@ html.light .btn-driveiq-secondary:hover {
 }
 
 .btn-driveiq-danger:hover {
-  background-color: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.5);
+  background-color: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #FFFFFF;
+}
+
+html.light .btn-driveiq-danger {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #B91C1C;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+html.light .btn-driveiq-danger:hover {
+  background-color: #DC2626;
+  border-color: #DC2626;
   color: #FFFFFF;
 }
 

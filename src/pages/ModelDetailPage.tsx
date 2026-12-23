@@ -109,20 +109,25 @@ export const ModelDetailPage: React.FC = () => {
 
           <p className="text-xs text-slate-300 leading-relaxed">{model.description}</p>
 
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <button
+              type="button"
               onClick={() => openTestDriveModal(model.id, `${brand.name} ${model.name}`, activeVariant?.name)}
-              className="py-3 rounded-xl text-xs font-extrabold text-slate-950 bg-cyan-400 hover:bg-cyan-300 transition-all shadow-lg shadow-cyan-500/20"
+              className="btn-driveiq btn-driveiq-primary w-full"
             >
               Request Test Drive →
             </button>
             <button
+              type="button"
+              aria-pressed={isSaved}
               onClick={() => toggleShortlist(model.id)}
-              className={`py-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
-                isSaved ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' : 'bg-slate-800 border-slate-700 text-white'
+              className={`btn-driveiq w-full border ${
+                isSaved
+                  ? 'bg-amber-500 border-amber-400 text-slate-950 hover:bg-amber-400'
+                  : 'btn-driveiq-secondary'
               }`}
             >
-              <Bookmark className="w-4 h-4 fill-current" />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               {isSaved ? 'Saved in Garage' : 'Save to Garage'}
             </button>
           </div>
@@ -130,22 +135,26 @@ export const ModelDetailPage: React.FC = () => {
           {/* Secondary Utility Links */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-3 border-t border-[var(--border-subtle)]">
             <button
+              type="button"
+              aria-pressed={isCompared}
               onClick={() => toggleCompare(model.id)}
-              className={`font-semibold flex items-center gap-1 ${
-                isCompared ? 'text-cyan-400' : 'text-slate-400 hover:text-white'
+              className={`btn-driveiq btn-driveiq-sm border ${
+                isCompared
+                  ? 'bg-[#2563EB] border-blue-400 text-white hover:bg-[#1D4ED8]'
+                  : 'btn-driveiq-secondary'
               }`}
             >
               <GitCompare className="w-4 h-4" /> {isCompared ? 'In Compare List' : 'Add to Compare'}
             </button>
-            <div className="flex items-center gap-3">
-              <Link to={`/variants?carId=${model.id}`} className="text-emerald-400 font-bold hover:underline flex items-center gap-1">
-                <Sliders className="w-3.5 h-3.5" /> Variants
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to={`/variants?carId=${model.id}`} className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm !px-3 !text-xs">
+                <Sliders className="w-3.5 h-3.5 text-emerald-400" /> Variants
               </Link>
-              <Link to={`/finance?carId=${model.id}`} className="text-amber-400 font-bold hover:underline flex items-center gap-1">
-                <DollarSign className="w-3.5 h-3.5" /> EMI
+              <Link to={`/finance?carId=${model.id}`} className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm !px-3 !text-xs">
+                <DollarSign className="w-3.5 h-3.5 text-amber-400" /> EMI
               </Link>
-              <Link to={`/ownership?carId=${model.id}`} className="text-cyan-400 font-bold hover:underline flex items-center gap-1">
-                <Calculator className="w-3.5 h-3.5" /> TCO
+              <Link to={`/ownership?carId=${model.id}`} className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm !px-3 !text-xs">
+                <Calculator className="w-3.5 h-3.5 text-cyan-400" /> TCO
               </Link>
             </div>
           </div>
@@ -173,11 +182,13 @@ export const ModelDetailPage: React.FC = () => {
             {variants.map(v => (
               <button
                 key={v.id}
+                type="button"
+                aria-pressed={selectedVariantId === v.id}
                 onClick={() => setSelectedVariantId(v.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border ${
                   selectedVariantId === v.id
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'bg-slate-950 text-slate-400 hover:text-white border border-[var(--border-subtle)]'
+                    ? 'bg-[#2563EB] border-blue-400 text-white shadow-sm'
+                    : 'card-level-1 text-slate-300 hover:border-cyan-400/50 hover:text-white'
                 }`}
               >
                 {v.name} (₹{v.price.exShowroomPriceLakhs}L)
