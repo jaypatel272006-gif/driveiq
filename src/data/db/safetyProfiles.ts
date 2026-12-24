@@ -110,7 +110,8 @@ const SAFETY_CATALOG: Record<string, SafetyInput> = {
   'model-byd-atto-3': { stars: 5, agency: 'Euro NCAP (5-Star)', aop: 91, cop: 89, airbags: 7, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, adas: true, isofix: true, tpms: true },
   'model-byd-seal': { stars: 5, agency: 'Euro NCAP (5-Star)', aop: 89, cop: 87, airbags: 9, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, adas: true, isofix: true, tpms: true },
   'model-jeep-compass': { stars: 5, agency: 'Euro NCAP (5-Star)', aop: 90, cop: 83, airbags: 6, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, isofix: true, tpms: true },
-  'model-bmw-x1': { stars: 5, agency: 'Euro NCAP (5-Star)', aop: 86, cop: 89, airbags: 6, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, adas: true, isofix: true, tpms: true }
+  'model-bmw-x1': { stars: 5, agency: 'Euro NCAP (5-Star)', aop: 86, cop: 89, airbags: 6, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, adas: true, isofix: true, tpms: true },
+  'model-kia-sorento': { stars: 5, agency: 'Bharat NCAP (5-Star)', aop: 95, cop: 92, airbags: 7, esc: true, hillHold: true, tc: true, rearCam: true, cam360: true, adas: true, isofix: true, tpms: true }
 };
 
 export const SAFETY_PROFILES_DB: Record<string, SafetyProfile> = Object.fromEntries(

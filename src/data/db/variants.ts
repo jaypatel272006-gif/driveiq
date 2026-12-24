@@ -803,6 +803,16 @@ export const MODEL_SPECS_CATALOG: Record<string, ModelSpecEntry> = {
       { name: 'X1 sDrive18d M Sport 2.0 Diesel DCT', slug: 'bmw-x1-sdrive18d-msport', priceLakhs: 54.3, fuel: 'Diesel', tx: 'DCT', powerBhp: 148, torqueNm: 360, cc: 1995, cylinders: 4, mileageKmpl: 20.37, kerbWeightKg: 1650, zeroToHundredSec: 8.9, topSpeedKmph: 210 },
       { name: 'X1 sDrive18d M Sport Pro DCT', slug: 'bmw-x1-sdrive18d-msport-pro', priceLakhs: 60.84, fuel: 'Diesel', tx: 'DCT', powerBhp: 148, torqueNm: 360, cc: 1995, cylinders: 4, mileageKmpl: 20.37, kerbWeightKg: 1660, zeroToHundredSec: 8.9, topSpeedKmph: 210 }
     ]
+  },
+  'model-kia-sorento': {
+    lengthMm: 4815, widthMm: 1900, heightMm: 1785, wheelbaseMm: 2815, groundClearanceMm: 208,
+    kerbWeightKg: 1856, seatingCapacity: 7, bootSpaceLiters: 179, fuelTankLiters: 67,
+    warrantyYears: 3, warrantyKm: 100000,
+    trims: [
+      { name: 'Sorento HTE 2.2 Diesel DCT (7S)', slug: 'sorento-hte-diesel-dct-7s', priceLakhs: 27.99, fuel: 'Diesel', tx: 'DCT', powerBhp: 193, torqueNm: 442, cc: 2151, cylinders: 4, mileageKmpl: 17.66, kerbWeightKg: 1856, zeroToHundredSec: 9.3, topSpeedKmph: 205 },
+      { name: 'Sorento HTX 2.2 Diesel AWD DCT (7S)', slug: 'sorento-htx-diesel-awd-dct-7s', priceLakhs: 37.49, fuel: 'Diesel', tx: 'DCT', powerBhp: 193, torqueNm: 442, cc: 2151, cylinders: 4, mileageKmpl: 15.79, kerbWeightKg: 2022, zeroToHundredSec: 9.5, topSpeedKmph: 205 },
+      { name: 'Sorento HTX(A) Black Line 1.6 Hybrid AWD AT', slug: 'sorento-htxa-black-line-hybrid-awd-at', priceLakhs: 40.39, fuel: 'Hybrid', tx: 'Torque Converter', powerBhp: 230, torqueNm: 380, cc: 1598, cylinders: 4, mileageKmpl: 17.7, kerbWeightKg: 1960, zeroToHundredSec: 8.8, topSpeedKmph: 195 }
+    ]
   }
 };
 

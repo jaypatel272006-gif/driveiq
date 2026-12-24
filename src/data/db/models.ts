@@ -1221,5 +1221,32 @@ export const MODELS_DB: VehicleModel[] = [
     gallery: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'],
     active: true,
     dataStatus: 'verified'
+  },
+  {
+    id: 'model-kia-sorento',
+    brandId: 'brand-kia',
+    name: 'Sorento',
+    slug: 'sorento',
+    marketStatus: 'current',
+    bodyType: 'SUV',
+    description: 'Flagship 3-row premium SUV offering 2.2L turbo-diesel DCT and 1.6L turbo-petrol strong hybrid AWD options, Level-2+ ADAS, dual-pane panoramic sunroof, and 5-star Bharat NCAP safety.',
+    startingPriceLakhs: 27.99,
+    endingPriceLakhs: 40.39,
+    seatingCapacity: 7,
+    availableFuelTypes: ['Diesel', 'Hybrid'],
+    availableTransmissions: ['DCT', 'Torque Converter'],
+    heroImage: 'https://www.kia.com/content/dam/kia2/in/en/images/our-vehicles/sonetro/showroom/ext/GreyGrilleMesh.png',
+    gallery: [
+      'https://www.kia.com/content/dam/kia2/in/en/images/our-vehicles/sonetro/showroom/ext/GreyGrilleMesh.png',
+      'https://ackodrive-prod.ackoassets.com/image/kia/sorento/default/rear.jpg',
+      'https://www.kia.com/content/dam/kia2/in/en/images/our-vehicles/sonetro/showroom/ext/DualPanePanoramicSunroof.png',
+      'https://www.kia.com/content/dam/kia2/in/en/blog-images/sorento/Kia_Sorento_1.png',
+      'https://www.kia.com/content/dam/kia2/in/en/images/our-vehicles/sonetro/showroom/comf/Winge_Headrest.png',
+      'https://cdn-s3.autocarindia.com/Kia/sorento/Kia%20Sorento_front%20seat.jpg?w=640&q=75&fm=auto',
+      'https://www.kia.com/content/dam/kia2/in/en/images/our-vehicles/sonetro/showroom/Kia-Ai-Assistance.png',
+      'https://stimg.cardekho.com/images/expert-review/select-model/20261003_121338/930x620/KIA_Sorento-8520261003_121338.jpg'
+    ],
+    active: true,
+    dataStatus: 'verified'
   }
 ];

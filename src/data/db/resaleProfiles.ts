@@ -95,7 +95,8 @@ const RESALE_CATALOG: Record<string, ResaleTuple> = {
   'model-byd-atto-3': [80, 66, 53, 9.4, 'Medium'],
   'model-byd-seal': [81, 67, 54, 9.2, 'Medium'],
   'model-jeep-compass': [77, 61, 47, 10.6, 'Low'],
-  'model-bmw-x1': [78, 60, 46, 10.8, 'Medium']
+  'model-bmw-x1': [78, 60, 46, 10.8, 'Medium'],
+  'model-kia-sorento': [82, 69, 56, 8.8, 'Medium']
 };
 
 export const RESALE_PROFILES_DB: Record<string, ResaleProfile> = Object.fromEntries(

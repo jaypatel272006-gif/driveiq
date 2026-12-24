@@ -104,7 +104,8 @@ const OWNERSHIP_CATALOG: Record<string, OwnershipTuple> = {
   'model-byd-atto-3': [6800, 58000, 8, 160000, 12, 20000, 74, 68],
   'model-byd-seal': [8500, 68000, 8, 160000, 12, 20000, 76, 70],
   'model-jeep-compass': [21500, 68000, 3, 100000, 12, 15000, 74, 68],
-  'model-bmw-x1': [42000, 112000, 2, 200000, 12, 15000, 78, 72]
+  'model-bmw-x1': [42000, 112000, 2, 200000, 12, 15000, 78, 72],
+  'model-kia-sorento': [10000, 81171, 3, 100000, 12, 10000, 85, 85]
 };
 
 export const OWNERSHIP_PROFILES_DB: Record<string, OwnershipProfile> = Object.fromEntries(

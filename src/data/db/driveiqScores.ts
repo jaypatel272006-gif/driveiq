@@ -98,7 +98,8 @@ const SCORES_CATALOG: Record<string, ScoreTuple> = {
   'model-byd-atto-3': [95, 92, 92, 94, 88, 90, 86, 75, 8, 9, 9, 87],
   'model-byd-seal': [96, 94, 99, 97, 88, 88, 86, 76, 8, 10, 8, 89],
   'model-jeep-compass': [92, 88, 89, 86, 78, 68, 74, 70, 7, 10, 8, 77],
-  'model-bmw-x1': [95, 94, 91, 95, 86, 62, 74, 68, 8, 10, 9, 76]
+  'model-bmw-x1': [95, 94, 91, 95, 86, 62, 74, 68, 8, 10, 9, 76],
+  'model-kia-sorento': [96, 94, 90, 96, 86, 78, 82, 79, 7, 10, 10, 86]
 };
 
 export const DRIVEIQ_SCORES_DB: Record<string, DriveIQScores> = Object.fromEntries(

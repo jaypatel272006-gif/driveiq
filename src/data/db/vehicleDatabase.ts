@@ -7,6 +7,7 @@ import { OWNERSHIP_PROFILES_DB } from './ownershipProfiles';
 import { RESALE_PROFILES_DB } from './resaleProfiles';
 import { DRIVEIQ_SCORES_DB } from './driveiqScores';
 import { LAUNCH_METADATA_DB } from './launchMetadata';
+import { VERIFIED_IMAGES_DB } from './verifiedImages';
 import { registryService } from '../../services/registryService';
 import { Brand, VehicleModel, Variant, CompleteVehicleData, FeatureStatus, MarketStatus, VehicleImageRecord } from '../../types/database';
 import { slugify, getCanonicalBrandSlug, getCanonicalModelSlug, getVehicleCanonicalRoute } from '../../utils/slugify';
@@ -132,7 +133,8 @@ function buildDefaultVariantsForModel(model: VehicleModel): Variant[] {
 
 function mergeModelWithMeta(model: VehicleModel): VehicleModel {
   const meta = LAUNCH_METADATA_DB[model.id];
-  const primaryImages = registryService.getImagesForVehicle(model.id);
+  const customImages = registryService.getImagesForVehicle(model.id);
+  const primaryImages = customImages.length > 0 ? customImages : (VERIFIED_IMAGES_DB[model.id] || []);
   const primary = primaryImages.find(i => i.isPrimary) || primaryImages.find(i => i.imageType === 'hero');
 
   return {
@@ -269,6 +271,10 @@ export const vehicleDb = {
     const custom = registryService.getImagesForVehicle(modelId);
     if (custom.length > 0) {
       return [...custom].sort((a, b) => (a.isPrimary ? -1 : b.isPrimary ? 1 : a.sortOrder - b.sortOrder));
+    }
+    const verified = VERIFIED_IMAGES_DB[modelId];
+    if (verified && verified.length > 0) {
+      return [...verified].sort((a, b) => (a.isPrimary ? -1 : b.isPrimary ? 1 : a.sortOrder - b.sortOrder));
     }
     const model = this.getModelById(modelId);
     if (!model) return [];
