@@ -35,6 +35,8 @@ export const Footer: React.FC = () => {
                   <Sliders className="w-3.5 h-3.5 text-cyan-400" /> AI Car Finder Wizard
                 </Link>
               </li>
+              <li><Link to="/launches" className="hover:text-cyan-400 transition-colors">Recently Launched Cars</Link></li>
+              <li><Link to="/manufacturers" className="hover:text-cyan-400 transition-colors">Browse by Manufacturer</Link></li>
               <li><Link to="/compare" className="hover:text-cyan-400 transition-colors">3-Car Comparison</Link></li>
               <li><Link to="/variants" className="hover:text-cyan-400 transition-colors">Exact Variant Matcher</Link></li>
               <li><Link to="/ev" className="hover:text-cyan-400 transition-colors">EV Range & Savings Hub</Link></li>

@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CARS_DATA } from '../data/cars';
+import { getAllUIVehicles } from '../services/dataAdapter';
+import { vehicleDb } from '../data/db/vehicleDatabase';
+import { useRegistryVersion } from '../hooks/useRegistryVersion';
 import { useApp } from '../context/AppContext';
 import { ScoreRing } from '../components/ui/ScoreRing';
 import { VehicleImage } from '../components/ui/VehicleImage';
 import { VehicleCard } from '../components/ui/VehicleCard';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import {
   Sliders,
   Sparkles,
@@ -19,29 +22,65 @@ import {
   Cpu,
   DollarSign,
   Compass,
-  TrendingUp
+  TrendingUp,
+  Building2
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const { openAIAdvisorWithPrompt, setIsAIAdvisorOpen, openTestDriveModal } = useApp();
+  const registryVersion = useRegistryVersion();
 
-  const heroCar = CARS_DATA.find(c => c.id === 'model-creta') || CARS_DATA[0];
+  const allCars = useMemo(() => {
+    void registryVersion;
+    return getAllUIVehicles();
+  }, [registryVersion]);
+
+  const brandsWithCounts = useMemo(() => {
+    void registryVersion;
+    const brands = vehicleDb.getAllBrands();
+    return brands.map(brand => ({
+      brand,
+      modelCount: allCars.filter(c => c.brandId === brand.id || c.brandSlug === brand.slug).length
+    }));
+  }, [allCars, registryVersion]);
+
+  const showcaseBrands = useMemo(() => {
+    const withModels = brandsWithCounts
+      .filter(entry => entry.modelCount > 0)
+      .sort((a, b) => b.modelCount - a.modelCount);
+    const others = brandsWithCounts.filter(entry => entry.modelCount === 0);
+    return [...withModels, ...others].slice(0, 12);
+  }, [brandsWithCounts]);
+
+  const recentLaunches = useMemo(() => {
+    return allCars
+      .filter(
+        c =>
+          c.launchCategory === 'recently_launched' ||
+          c.launchCategory === 'new_ev' ||
+          c.launchCategory === 'facelift'
+      )
+      .sort((a, b) => (b.launchDate || '').localeCompare(a.launchDate || ''))
+      .slice(0, 3);
+  }, [allCars]);
+
+  const heroCar = allCars.find(c => c.id === 'model-creta') || allCars[0];
   const featuredCars = [
-    CARS_DATA.find(c => c.id === 'model-creta'),
-    CARS_DATA.find(c => c.id === 'model-nexon-ev'),
-    CARS_DATA.find(c => c.id === 'model-xuv700'),
-    CARS_DATA.find(c => c.id === 'model-swift'),
-    CARS_DATA.find(c => c.id === 'model-seltos'),
-    CARS_DATA.find(c => c.id === 'model-grand-vitara')
-  ].filter(Boolean) as typeof CARS_DATA;
+    allCars.find(c => c.id === 'model-creta'),
+    allCars.find(c => c.id === 'model-nexon-ev'),
+    allCars.find(c => c.id === 'model-xuv700'),
+    allCars.find(c => c.id === 'model-swift'),
+    allCars.find(c => c.id === 'model-seltos'),
+    allCars.find(c => c.id === 'model-grand-vitara')
+  ].filter(Boolean) as typeof allCars;
 
-  const displayFeatured = featuredCars.length >= 6 ? featuredCars : CARS_DATA.slice(0, 6);
+  const displayFeatured = featuredCars.length >= 6 ? featuredCars : allCars.slice(0, 6);
 
   const comparePreviewCars = [
-    CARS_DATA.find(c => c.id === 'model-creta'),
-    CARS_DATA.find(c => c.id === 'model-seltos'),
-    CARS_DATA.find(c => c.id === 'model-grand-vitara')
-  ].filter(Boolean) as typeof CARS_DATA;
+    allCars.find(c => c.id === 'model-creta'),
+    allCars.find(c => c.id === 'model-seltos'),
+    allCars.find(c => c.id === 'model-grand-vitara')
+  ].filter(Boolean) as typeof allCars;
 
   const discoveryPills = [
     { label: 'SUVs Under ₹15L', to: '/cars?body=SUV&maxPrice=15' },
@@ -98,15 +137,15 @@ export const HomePage: React.FC = () => {
             <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-5 border-t border-[var(--border-subtle)] max-w-xl">
               <div className="card-level-1 p-3.5 sm:p-4">
                 <span className="text-xl sm:text-2xl font-extrabold text-cyan-400 block leading-none tabular-nums">
-                  {CARS_DATA.length}+
+                  {allCars.length}+
                 </span>
                 <span className="type-meta text-slate-400 mt-1.5 block">Verified Models</span>
               </div>
               <div className="card-level-1 p-3.5 sm:p-4">
-                <span className="text-xl sm:text-2xl font-extrabold text-emerald-400 block leading-none">
-                  7-Step
+                <span className="text-xl sm:text-2xl font-extrabold text-emerald-400 block leading-none tabular-nums">
+                  {brandsWithCounts.length}
                 </span>
-                <span className="type-meta text-slate-400 mt-1.5 block">Match Algorithm</span>
+                <span className="type-meta text-slate-400 mt-1.5 block">Car Brands</span>
               </div>
               <div className="card-level-1 p-3.5 sm:p-4">
                 <span className="text-xl sm:text-2xl font-extrabold text-amber-400 block leading-none">
@@ -213,7 +252,7 @@ export const HomePage: React.FC = () => {
               to="/cars"
               className="btn-driveiq btn-driveiq-ghost btn-driveiq-sm text-cyan-400 w-fit px-2"
             >
-              Open Full Catalog ({CARS_DATA.length}) <ArrowRight className="w-4 h-4" />
+              Open Full Catalog ({allCars.length}) <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -226,6 +265,78 @@ export const HomePage: React.FC = () => {
               >
                 <span className="truncate">{pill.label}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-400 shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2B. RECENTLY LAUNCHED CARS IN INDIA */}
+      {recentLaunches.length > 0 && (
+        <section className="driveiq-container space-y-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 type-meta uppercase tracking-wider text-emerald-400 font-semibold">
+                <Sparkles className="w-3.5 h-3.5" /> Latest Indian Market Updates
+              </span>
+              <h2 className="type-section text-white">Recently Launched Cars in India</h2>
+              <p className="type-body text-slate-400">
+                Confirmed new models, facelifts, and electric vehicles tracked with verified launch status.
+              </p>
+            </div>
+            <Link
+              to="/launches"
+              className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm shrink-0"
+            >
+              View All Launches <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 items-stretch">
+            {recentLaunches.map(car => (
+              <VehicleCard key={`launch-${car.id}`} vehicle={car} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 2C. EXPLORE CARS BY MANUFACTURER */}
+      <section className="driveiq-container">
+        <div className="card-level-3 p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1.5 type-meta uppercase tracking-wider text-cyan-400 font-semibold">
+                <Building2 className="w-3.5 h-3.5" /> Brand Directory
+              </span>
+              <h2 className="type-section text-white mt-1">Explore Cars by Manufacturer</h2>
+              <p className="type-body text-slate-400 mt-1">
+                Pick a manufacturer to view its complete India lineup, categories, and price range.
+              </p>
+            </div>
+            <Link
+              to="/manufacturers"
+              className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm shrink-0 w-fit"
+            >
+              All {brandsWithCounts.length} Brands <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {showcaseBrands.map(({ brand, modelCount }) => (
+              <Link
+                key={brand.id}
+                to={`/manufacturers/${brand.slug}`}
+                className="card-level-1 p-3.5 flex flex-col items-center text-center gap-2.5 hover:border-cyan-500/40 group transition-colors min-h-[108px] justify-center"
+              >
+                <BrandLogo brand={brand} size="md" />
+                <div className="min-w-0 w-full">
+                  <span className="text-[13px] font-bold text-white group-hover:text-cyan-400 transition-colors block truncate">
+                    {brand.name}
+                  </span>
+                  <span className="text-[11px] text-slate-400 tabular-nums block mt-0.5">
+                    {modelCount > 0 ? `${modelCount} ${modelCount === 1 ? 'Model' : 'Models'}` : 'Directory'}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -248,7 +359,7 @@ export const HomePage: React.FC = () => {
             to="/cars"
             className="btn-driveiq btn-driveiq-secondary btn-driveiq-sm shrink-0"
           >
-            View All ({CARS_DATA.length}) <ArrowRight className="w-4 h-4" />
+            View All ({allCars.length}) <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 

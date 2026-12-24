@@ -6,7 +6,9 @@ import { SAFETY_PROFILES_DB } from './safetyProfiles';
 import { OWNERSHIP_PROFILES_DB } from './ownershipProfiles';
 import { RESALE_PROFILES_DB } from './resaleProfiles';
 import { DRIVEIQ_SCORES_DB } from './driveiqScores';
-import { Brand, VehicleModel, Variant, CompleteVehicleData, FeatureStatus, MarketStatus } from '../../types/database';
+import { LAUNCH_METADATA_DB } from './launchMetadata';
+import { registryService } from '../../services/registryService';
+import { Brand, VehicleModel, Variant, CompleteVehicleData, FeatureStatus, MarketStatus, VehicleImageRecord } from '../../types/database';
 import { slugify, getCanonicalBrandSlug, getCanonicalModelSlug, getVehicleCanonicalRoute } from '../../utils/slugify';
 
 export interface DatabaseHealthReport {
@@ -128,40 +130,103 @@ function buildDefaultVariantsForModel(model: VehicleModel): Variant[] {
   });
 }
 
+function mergeModelWithMeta(model: VehicleModel): VehicleModel {
+  const meta = LAUNCH_METADATA_DB[model.id];
+  const primaryImages = registryService.getImagesForVehicle(model.id);
+  const primary = primaryImages.find(i => i.isPrimary) || primaryImages.find(i => i.imageType === 'hero');
+
+  return {
+    ...model,
+    generation: model.generation ?? meta?.generation,
+    modelYear: model.modelYear ?? meta?.modelYear,
+    launchDate: model.launchDate ?? meta?.launchDate,
+    launchCategory:
+      model.launchCategory ??
+      (model.marketStatus === 'discontinued'
+        ? 'discontinued'
+        : model.marketStatus === 'upcoming'
+        ? 'upcoming'
+        : meta?.launchCategory ?? 'established'),
+    launchStatusLabel:
+      model.launchStatusLabel ??
+      (model.marketStatus === 'discontinued'
+        ? 'Discontinued'
+        : model.marketStatus === 'upcoming'
+        ? 'Officially Announced'
+        : meta?.launchStatusLabel ?? 'Officially Launched'),
+    officialWebsiteUrl: model.officialWebsiteUrl ?? meta?.officialWebsiteUrl,
+    verificationStatus: model.verificationStatus ?? meta?.verificationStatus ?? 'third_party_reported',
+    lastUpdated: model.lastUpdated ?? meta?.lastUpdated ?? '2026-12-24',
+    isPublished: model.isPublished !== false,
+    popularityScore: model.popularityScore ?? meta?.popularityScore ?? 75,
+    heroImage: primary?.imageUrl || model.heroImage
+  };
+}
+
+function getMergedBrands(): Brand[] {
+  const state = registryService.getState();
+  const map = new Map<string, Brand>();
+  BRANDS_DB.forEach(b => map.set(b.id, b));
+  Object.values(state.brands).forEach(b => map.set(b.id, b));
+  return Array.from(map.values());
+}
+
+function getMergedModels(includeUnpublished = false): VehicleModel[] {
+  const state = registryService.getState();
+  const deleted = new Set(state.deletedVehicleIds);
+  const map = new Map<string, VehicleModel>();
+
+  MODELS_DB.forEach(m => {
+    if (!deleted.has(m.id)) {
+      map.set(m.id, mergeModelWithMeta(m));
+    }
+  });
+
+  Object.values(state.vehicles).forEach(bundle => {
+    if (!deleted.has(bundle.model.id)) {
+      map.set(bundle.model.id, mergeModelWithMeta(bundle.model));
+    }
+  });
+
+  return Array.from(map.values()).filter(m => m.active && (includeUnpublished || m.isPublished !== false));
+}
+
 export const vehicleDb = {
   // Brand Queries
   getAllBrands(): Brand[] {
-    return BRANDS_DB.filter(b => b.active);
+    return getMergedBrands().filter(b => b.active);
   },
   getBrandById(id: string): Brand | undefined {
-    return BRANDS_DB.find(b => b.id === id);
+    return getMergedBrands().find(b => b.id === id);
   },
   getBrandBySlug(slug: string): Brand | undefined {
     const norm = slugify(slug);
-    return BRANDS_DB.find(b => slugify(b.slug) === norm || slugify(b.name) === norm);
+    return getMergedBrands().find(b => slugify(b.slug) === norm || slugify(b.name) === norm);
   },
 
   // Model Queries
-  getAllModels(includeDiscontinuedAndUpcoming = true): VehicleModel[] {
+  getAllModels(includeDiscontinuedAndUpcoming = true, includeUnpublished = false): VehicleModel[] {
+    const all = getMergedModels(includeUnpublished);
     if (includeDiscontinuedAndUpcoming) {
-      return MODELS_DB.filter(m => m.active);
+      return all;
     }
-    return MODELS_DB.filter(m => m.active && m.marketStatus === 'current');
+    return all.filter(m => m.marketStatus === 'current');
+  },
+
+  getModelsByBrandId(brandId: string, includeUnpublished = false): VehicleModel[] {
+    return getMergedModels(includeUnpublished).filter(m => m.brandId === brandId);
   },
 
   getModelsByMarketStatus(status: MarketStatus): VehicleModel[] {
-    return MODELS_DB.filter(m => m.active && m.marketStatus === status);
+    return getMergedModels(false).filter(m => m.marketStatus === status);
   },
 
-  getModelById(id: string): VehicleModel | undefined {
-    return MODELS_DB.find(m => m.id === id || slugify(m.id) === slugify(id));
+  getModelById(id: string, includeUnpublished = true): VehicleModel | undefined {
+    return getMergedModels(includeUnpublished).find(m => m.id === id || slugify(m.id) === slugify(id));
   },
 
   /**
    * CANONICAL & RESILIENT MODEL SLUG LOOKUP ENGINE
-   * Resolves URLs like:
-   *  - /cars/maruti-suzuki/alto-k10 (Canonical)
-   *  - /cars/maruti-suzuki/suzuki-alto-k10 (Legacy fallback)
    */
   getModelBySlug(rawBrandSlug: string, rawModelSlug: string): VehicleModel | undefined {
     if (!rawBrandSlug || !rawModelSlug) return undefined;
@@ -169,26 +234,21 @@ export const vehicleDb = {
     const normBrand = slugify(rawBrandSlug);
     const normModel = slugify(rawModelSlug);
 
-    // 1. Resolve Brand
     const brand = this.getBrandBySlug(normBrand);
 
-    // 2. Search Models
-    return MODELS_DB.find(m => {
+    return getMergedModels(true).find(m => {
       const mBrand = this.getBrandById(m.brandId);
       const mBrandSlug = mBrand ? slugify(mBrand.name) : '';
       const mModelSlug = slugify(m.slug);
       const mNameSlug = slugify(m.name);
 
-      // Check Brand Alignment
       const brandMatches = !brand || m.brandId === brand.id || mBrandSlug === normBrand;
       if (!brandMatches) return false;
 
-      // Check Direct Slug / Name Match
       if (mModelSlug === normModel || mNameSlug === normModel || slugify(m.id) === normModel) {
         return true;
       }
 
-      // Legacy fallback: Handle redundant brand prefix in modelSlug (e.g. "suzuki-alto-k10")
       if (mBrand) {
         const brandNameSlug = slugify(mBrand.name);
         const parts = brandNameSlug.split('-');
@@ -204,8 +264,39 @@ export const vehicleDb = {
     });
   },
 
+  // 10-Angle Image Gallery Records (no fake angle duplication!)
+  getVehicleImageRecords(modelId: string): VehicleImageRecord[] {
+    const custom = registryService.getImagesForVehicle(modelId);
+    if (custom.length > 0) {
+      return [...custom].sort((a, b) => (a.isPrimary ? -1 : b.isPrimary ? 1 : a.sortOrder - b.sortOrder));
+    }
+    const model = this.getModelById(modelId);
+    if (!model) return [];
+
+    const records: VehicleImageRecord[] = [];
+    if (model.heroImage) {
+      records.push({
+        id: `img-${model.id}-hero`,
+        vehicleId: model.id,
+        imageType: 'front_three_quarter',
+        imageUrl: model.heroImage,
+        caption: `${model.name} — Front Three-Quarter View`,
+        sourceUrl: model.officialWebsiteUrl,
+        attribution: model.dataStatus === 'verified' ? 'Manufacturer / Auto Media Reference' : 'Third-Party Auto Press Reference',
+        verificationStatus: model.verificationStatus || 'third_party_reported',
+        isPrimary: true,
+        sortOrder: 0
+      });
+    }
+    return records;
+  },
+
   // Variant Queries
   getVariantsByModelId(modelId: string): Variant[] {
+    const customBundle = registryService.getState().vehicles[modelId];
+    if (customBundle?.variants && customBundle.variants.length > 0) {
+      return customBundle.variants.filter(v => v.active);
+    }
     const explicit = VARIANTS_DB.filter(v => v.modelId === modelId && v.active);
     if (explicit.length > 0) return explicit;
     const model = this.getModelById(modelId);
@@ -224,17 +315,19 @@ export const vehicleDb = {
 
   // Complete Aggregated Composite Data Engine
   getCompleteVehicleDataByModelId(modelId: string): CompleteVehicleData | undefined {
-    const model = this.getModelById(modelId);
+    const model = this.getModelById(modelId, true);
     if (!model) return undefined;
     const brand = this.getBrandById(model.brandId);
     if (!brand) return undefined;
 
+    const customBundle = registryService.getState().vehicles[modelId];
     const variants = this.getVariantsByModelId(modelId);
-    const safety = SAFETY_PROFILES_DB[modelId] || {
+
+    const safety = customBundle?.safety || SAFETY_PROFILES_DB[modelId] || {
       id: `safe-${modelId}`,
       modelId,
       officialNcapRating: null,
-      ncapTestingAgency: 'Untested / Pending',
+      ncapTestingAgency: 'Pending Assessment',
       adultProtectionPercentage: null,
       childProtectionPercentage: null,
       airbagCount: 6,
@@ -251,26 +344,26 @@ export const vehicleDb = {
       adaptiveCruiseControl: false,
       autonomousEmergencyBraking: false,
       isofixChildSeatMounts: true,
-      tpms: true,
-      dataQuality: 'DEMO'
+      tpms: false,
+      dataQuality: 'ESTIMATED'
     };
 
-    const scores = DRIVEIQ_SCORES_DB[modelId] || {
+    const scores = customBundle?.scores || DRIVEIQ_SCORES_DB[modelId] || {
       safetyScore: 80,
-      comfortScore: 85,
-      performanceScore: 82,
-      featureScore: 88,
-      reliabilityScore: 88,
-      maintenanceScore: 85,
-      ownershipScore: 86,
-      resaleScore: 85,
-      citySuitability: 9,
+      comfortScore: 82,
+      performanceScore: 80,
+      featureScore: 82,
+      reliabilityScore: 85,
+      maintenanceScore: 82,
+      ownershipScore: 84,
+      resaleScore: 80,
+      citySuitability: 8,
       highwaySuitability: 8,
-      familySuitability: 9,
-      valueForMoneyScore: 88
+      familySuitability: 8,
+      valueForMoneyScore: 84
     };
 
-    const ownership = OWNERSHIP_PROFILES_DB[modelId] || {
+    const ownership = customBundle?.ownership || OWNERSHIP_PROFILES_DB[modelId] || {
       modelId,
       annualMaintenanceEstRs: 10000,
       annualInsuranceEstRs: 35000,
@@ -278,11 +371,11 @@ export const vehicleDb = {
       warrantyKm: 100000,
       serviceIntervalMonths: 12,
       serviceIntervalKm: 10000,
-      partsAvailabilityScore: 90,
-      serviceNetworkScore: 90
+      partsAvailabilityScore: 85,
+      serviceNetworkScore: 85
     };
 
-    const resale = RESALE_PROFILES_DB[modelId] || {
+    const resale = customBundle?.resale || RESALE_PROFILES_DB[modelId] || {
       modelId,
       resaleAfter1YearPercent: 82,
       resaleAfter3YearsPercent: 72,
@@ -314,8 +407,8 @@ export const vehicleDb = {
   // DATABASE HEALTH & ROUTE VALIDATION AUDIT REPORT
   getDatabaseHealthReport(): DatabaseHealthReport {
     const brands = this.getAllBrands();
-    const models = MODELS_DB.filter(m => m.active);
-    const variants = VARIANTS_DB.filter(v => v.active);
+    const models = getMergedModels(true);
+    const allVariantsCount = models.reduce((sum, m) => sum + this.getVariantsByModelId(m.id).length, 0);
 
     const currentModelsCount = models.filter(m => m.marketStatus === 'current').length;
     const discontinuedModelsCount = models.filter(m => m.marketStatus === 'discontinued').length;
@@ -326,7 +419,6 @@ export const vehicleDb = {
     const missingPricingCount = models.filter(m => m.startingPriceLakhs <= 0).length;
     const missingSpecificationsCount = models.filter(m => !m.description).length;
 
-    // Route & Slug Audit
     const seenCanonicalRoutes = new Set<string>();
     const routeErrors: string[] = [];
     let validRoutesCount = 0;
@@ -356,7 +448,7 @@ export const vehicleDb = {
     return {
       totalBrands: brands.length,
       totalModels: models.length,
-      totalVariants: variants.length,
+      totalVariants: allVariantsCount,
       totalEVs,
       currentModelsCount,
       discontinuedModelsCount,

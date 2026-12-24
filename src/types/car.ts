@@ -1,4 +1,4 @@
-import { MarketStatus } from './database';
+import { LaunchCategory, MarketStatus, VerificationStatus } from './database';
 
 export type FuelType = 'Petrol' | 'Diesel' | 'CNG' | 'Hybrid' | 'Electric' | "Doesn't matter";
 export type TransmissionType = 'Manual' | 'AMT' | 'CVT' | 'DCT' | 'Torque Converter' | 'iMT' | 'Single Speed' | 'Any Automatic' | "Doesn't matter";
@@ -23,8 +23,14 @@ export interface VehicleImageSet {
   front?: string;
   rear?: string;
   side?: string;
+  front_three_quarter?: string;
+  rear_three_quarter?: string;
   interior?: string;
   dashboard?: string;
+  front_seats?: string;
+  rear_seats?: string;
+  infotainment?: string;
+  boot_space?: string;
 }
 
 export interface Variant {
@@ -36,6 +42,8 @@ export interface Variant {
   mileageKmpl: number;
   powerBhp: number;
   torqueNm: number;
+  engineDisplacementCc?: number | null;
+  batteryCapacityKwh?: number | null;
   keyFeatures: string[];
   hasSunroof: boolean;
   hasADAS: boolean;
@@ -51,6 +59,7 @@ export interface Vehicle {
   id: string;
   name: string;
   brand: string;
+  brandId?: string;
   brandSlug?: string;
   slug?: string;
   canonicalRoute?: string;
@@ -58,6 +67,16 @@ export interface Vehicle {
   maxPriceLakhs: number;
   bodyType: BodyType;
   marketStatus?: MarketStatus;
+  generation?: string;
+  modelYear?: number;
+  launchDate?: string;
+  launchCategory?: LaunchCategory;
+  launchStatusLabel?: 'Officially Launched' | 'Officially Announced' | 'Expected' | 'Discontinued';
+  officialWebsiteUrl?: string;
+  verificationStatus?: VerificationStatus;
+  lastUpdated?: string;
+  isPublished?: boolean;
+  popularityScore?: number;
   image: string; // Points to images.hero for compatibility
   images: VehicleImageSet;
   dataStatus?: 'verified' | 'estimated' | 'demo';

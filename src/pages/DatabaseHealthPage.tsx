@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { vehicleDb } from '../data/db/vehicleDatabase';
-import { MODELS_DB } from '../data/db/models';
+import { useRegistryVersion } from '../hooks/useRegistryVersion';
 import { Database, CheckCircle } from 'lucide-react';
 
 export const DatabaseHealthPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  useRegistryVersion();
 
   const health = vehicleDb.getDatabaseHealthReport();
+  const allModels = vehicleDb.getAllModels(true);
 
-  const filteredModels = MODELS_DB.filter(m => {
+  const filteredModels = allModels.filter(m => {
     if (statusFilter === 'all') return true;
     return m.marketStatus === statusFilter;
   });

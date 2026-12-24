@@ -20,7 +20,9 @@ import {
   Menu,
   X,
   TrendingUp,
-  Layers
+  Layers,
+  Sparkles,
+  Building2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -62,6 +64,11 @@ export const Navbar: React.FC = () => {
     { path: '/ev', label: 'EV Hub', icon: Zap }
   ];
 
+  const discoverLinks = [
+    { path: '/launches', label: 'Recently Launched', icon: Sparkles, desc: 'New launches, EVs & facelifts' },
+    { path: '/manufacturers', label: 'Manufacturers', icon: Building2, desc: 'Browse all 23+ Indian brands' }
+  ];
+
   const toolLinks = [
     { path: '/finance', label: 'Finance & EMI Studio', icon: DollarSign, desc: 'Loan EMI & affordability' },
     { path: '/ownership', label: 'Ownership Cost (TCO)', icon: Calculator, desc: '3/5/7-year running costs' },
@@ -70,7 +77,9 @@ export const Navbar: React.FC = () => {
     { path: '/used', label: 'New vs Used Verdict', icon: Car, desc: 'Financial trade-off engine' }
   ];
 
-  const isToolsActive = toolLinks.some(t => t.path === location.pathname);
+  const isToolsActive = [...discoverLinks, ...toolLinks].some(
+    t => t.path === location.pathname || (t.path === '/manufacturers' && location.pathname.startsWith('/manufacturers/'))
+  );
 
   return (
     <>
@@ -120,7 +129,7 @@ export const Navbar: React.FC = () => {
               );
             })}
 
-            {/* Calculators Dropdown */}
+            {/* Explore & Calculators Dropdown */}
             <div className="relative shrink-0" ref={toolsRef}>
               <button
                 type="button"
@@ -134,7 +143,7 @@ export const Navbar: React.FC = () => {
                 }`}
               >
                 <Calculator className="w-3.5 h-3.5 hidden 2xl:block shrink-0" />
-                <span>Calculators</span>
+                <span>Explore</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isToolsOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -148,6 +157,39 @@ export const Navbar: React.FC = () => {
                     role="menu"
                     className="absolute right-0 mt-2 w-72 card-level-3 p-2 space-y-1 z-50"
                   >
+                    <div className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Discover Database
+                    </div>
+                    {discoverLinks.map(item => {
+                      const Icon = item.icon;
+                      const active =
+                        location.pathname === item.path ||
+                        (item.path === '/manufacturers' && location.pathname.startsWith('/manufacturers/'));
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          role="menuitem"
+                          className={`flex items-start gap-3 p-3 rounded-xl transition-colors min-h-[44px] ${
+                            active
+                              ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
+                              : 'hover:bg-white/5 text-slate-200 border border-transparent'
+                          }`}
+                        >
+                          <div className="p-2 rounded-lg card-level-1 text-emerald-400 shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <span className="text-[13px] font-semibold block">{item.label}</span>
+                            <span className="text-[12px] text-slate-400 block">{item.desc}</span>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                    <div className="my-1.5 border-t border-[var(--border-subtle)]" />
+                    <div className="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Calculators & Intelligence
+                    </div>
                     {toolLinks.map(tool => {
                       const Icon = tool.icon;
                       const active = location.pathname === tool.path;
@@ -268,9 +310,11 @@ export const Navbar: React.FC = () => {
                 Core Platform
               </span>
               <div className="grid grid-cols-2 gap-3">
-                {[...primaryLinks, { path: '/garage', label: 'My Garage', icon: Bookmark, badge: shortlistIds.length }].map(link => {
+                {[...primaryLinks, ...discoverLinks, { path: '/garage', label: 'My Garage', icon: Bookmark, badge: shortlistIds.length }].map(link => {
                   const Icon = link.icon;
-                  const active = location.pathname === link.path;
+                  const active =
+                    location.pathname === link.path ||
+                    (link.path === '/manufacturers' && location.pathname.startsWith('/manufacturers/'));
                   return (
                     <Link
                       key={link.path}
@@ -285,7 +329,7 @@ export const Navbar: React.FC = () => {
                         <Icon className="w-4 h-4 text-cyan-400 shrink-0" />
                         <span className="truncate">{link.label}</span>
                       </span>
-                      {link.badge !== undefined && link.badge > 0 && (
+                      {'badge' in link && link.badge !== undefined && link.badge > 0 && (
                         <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-[#2563EB] text-white inline-flex items-center justify-center tabular-nums">
                           {link.badge}
                         </span>

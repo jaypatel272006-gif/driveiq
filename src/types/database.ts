@@ -7,11 +7,56 @@ export type DataQualityTag = 'VERIFIED' | 'ESTIMATED' | 'DEMO' | 'verified' | 'e
 export type ResaleConfidence = 'High' | 'Medium' | 'Low';
 export type MarketStatus = 'current' | 'discontinued' | 'upcoming' | 'temporarily_unavailable' | 'unknown';
 
+export type LaunchCategory =
+  | 'recently_launched'
+  | 'upcoming'
+  | 'newly_updated'
+  | 'facelift'
+  | 'new_ev'
+  | 'discontinued'
+  | 'established';
+
+export type VerificationStatus =
+  | 'officially_verified'
+  | 'third_party_reported'
+  | 'not_available'
+  | 'awaiting_verification';
+
+export type VehicleImageAngle =
+  | 'hero'
+  | 'front'
+  | 'rear'
+  | 'side'
+  | 'front_three_quarter'
+  | 'rear_three_quarter'
+  | 'interior_dashboard'
+  | 'front_seats'
+  | 'rear_seats'
+  | 'infotainment'
+  | 'boot_space';
+
+export interface VehicleImageRecord {
+  id: string;
+  vehicleId: string;
+  variantId?: string;
+  imageType: VehicleImageAngle;
+  imageUrl: string;
+  caption?: string;
+  sourceUrl?: string;
+  attribution?: string;
+  license?: string;
+  verificationStatus: VerificationStatus;
+  isPrimary: boolean;
+  sortOrder: number;
+}
+
 export interface Brand {
   id: string;
   name: string;
   slug: string;
   logo?: string;
+  shortCode?: string;
+  brandColor?: string;
   country: string;
   description: string;
   website?: string;
@@ -36,6 +81,17 @@ export interface VehicleModel {
   heroImage: string;
   gallery: string[];
   active: boolean;
+  // Extended Automotive Database Fields
+  generation?: string;
+  modelYear?: number;
+  launchDate?: string; // ISO date or YYYY-MM when officially confirmed
+  launchCategory?: LaunchCategory;
+  launchStatusLabel?: 'Officially Launched' | 'Officially Announced' | 'Expected' | 'Discontinued';
+  officialWebsiteUrl?: string;
+  verificationStatus?: VerificationStatus;
+  lastUpdated?: string; // YYYY-MM-DD
+  isPublished?: boolean;
+  popularityScore?: number; // 0-100
   dataSource?: string;
   dataSourceUrl?: string;
   dataVerifiedAt?: string;

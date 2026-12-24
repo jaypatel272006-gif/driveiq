@@ -20,7 +20,17 @@ const ROUTE_META: Record<string, RouteMeta> = {
   '/cars': {
     title: 'Explore Vehicles — DriveIQ Catalog & Filters',
     description:
-      'Search and filter verified Indian cars by brand, body type, fuel powertrain, budget, sunroof, and Level-2 ADAS.'
+      'Search and filter verified Indian cars by manufacturer, body type, fuel powertrain, budget, mileage, EV range, sunroof, and Level-2 ADAS.'
+  },
+  '/launches': {
+    title: 'Recently Launched Cars in India — DriveIQ',
+    description:
+      'Track recently launched cars, facelifts, new electric vehicles, officially announced upcoming models, and discontinued cars in India.'
+  },
+  '/manufacturers': {
+    title: 'Explore Cars by Manufacturer — DriveIQ Brand Directory',
+    description:
+      'Browse 23+ automobile manufacturers in India with official lineups organized by Hatchbacks, Sedans, Compact SUVs, SUVs, MPVs, and EVs.'
   },
   '/compare': {
     title: 'Compare Vehicles — DriveIQ Head-to-Head Matrix',
@@ -74,7 +84,9 @@ export function useRouteSEO(): void {
 
   useEffect(() => {
     const exact = ROUTE_META[pathname];
-    const fallbackTitle = pathname.startsWith('/cars/')
+    const fallbackTitle = pathname.startsWith('/manufacturers/')
+      ? 'Manufacturer Vehicle Lineup — DriveIQ'
+      : pathname.startsWith('/cars/')
       ? 'Vehicle Specifications & Variants — DriveIQ'
       : pathname.startsWith('/admin')
       ? 'Admin Portal — DriveIQ'

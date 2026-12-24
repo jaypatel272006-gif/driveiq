@@ -111,6 +111,9 @@ const CarDetailPage = lazyWithRetry(() => import('./pages/CarDetailPage').then(m
 const ModelDetailPage = lazyWithRetry(() => import('./pages/ModelDetailPage').then(m => ({ default: m.ModelDetailPage })));
 const VariantDetailPage = lazyWithRetry(() => import('./pages/VariantDetailPage').then(m => ({ default: m.VariantDetailPage })));
 const ComparePage = lazyWithRetry(() => import('./pages/ComparePage').then(m => ({ default: m.ComparePage })));
+const RecentlyLaunchedPage = lazyWithRetry(() => import('./pages/RecentlyLaunchedPage').then(m => ({ default: m.RecentlyLaunchedPage })));
+const ManufacturersPage = lazyWithRetry(() => import('./pages/ManufacturersPage').then(m => ({ default: m.ManufacturersPage })));
+const ManufacturerDetailPage = lazyWithRetry(() => import('./pages/ManufacturerDetailPage').then(m => ({ default: m.ManufacturerDetailPage })));
 const VariantsPage = lazyWithRetry(() => import('./pages/VariantsPage').then(m => ({ default: m.VariantsPage })));
 const EVHubPage = lazyWithRetry(() => import('./pages/EVHubPage').then(m => ({ default: m.EVHubPage })));
 const UsedCarsPage = lazyWithRetry(() => import('./pages/UsedCarsPage').then(m => ({ default: m.UsedCarsPage })));
@@ -150,6 +153,9 @@ const AppShell: React.FC = () => {
               <Route path="/" element={<HomePage />} />
               <Route path="/find-my-car" element={<FinderPage />} />
               <Route path="/cars" element={<CarsPage />} />
+              <Route path="/launches" element={<RecentlyLaunchedPage />} />
+              <Route path="/manufacturers" element={<ManufacturersPage />} />
+              <Route path="/manufacturers/:brandSlug" element={<ManufacturerDetailPage />} />
               <Route path="/cars/:id" element={<CarDetailPage />} />
               <Route path="/cars/:brandSlug/:modelSlug" element={<ModelDetailPage />} />
               <Route path="/cars/:brandSlug/:modelSlug/:variantSlug" element={<VariantDetailPage />} />

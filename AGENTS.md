@@ -80,8 +80,18 @@ Tokens and utility classes live in [src/index.css](src/index.css) (dark mode def
     - Added **City On-Road Price Estimator** (`src/components/ui/OnRoadPriceEstimator.tsx`) on `ModelDetailPage` and `CarDetailPage` with state RTO rates, EV exemptions, insurance, and TCS.
     - Added **EV Breakeven Estimator** and **4-Fuel Running Cost Matrix** (`EV`, `CNG`, `Diesel`, `Petrol`) to `EVHubPage`.
 
+  - **Phase 4 (current):**
+    - Expanded manufacturers from **17 → 23 Indian-market brands** (`Audi`, `Volvo`, `Lexus`, `Porsche`, `MINI`, `Land Rover`) with `BrandLogo` monogram emblems (safe fallback, Light & Dark mode contrast verified).
+    - Added **Recently Launched Cars in India** (`/launches`) with 6 category tabs (`Recently Launched`, `Upcoming Cars`, `Newly Updated Models`, `Facelift Models`, `New Electric Vehicles`, `Discontinued Models`), `launchMetadata.ts` (confirmed `YYYY-MM` launch dates, verification status, official URLs, `lastUpdated`), and zero fabricated rumours.
+    - Added **Explore Cars by Manufacturer** (`/manufacturers` & `/manufacturers/:brandSlug`) with searchable grid, `All Brands` / `With Models` filter, and auto-grouped non-empty category lineups.
+    - Upgraded `/cars` with searchable `BrandLogo` manufacturer selector, combined spec filters (mileage, engine cc, EV range, seating, launch status), and sorting (Newest Launch, Popularity, Mileage, Safety, Price, Resale, Maintenance).
+    - Upgraded `VehicleGallery` and `ModelDetailPage` to a **10-angle real photo gallery** (`front`, `rear`, `side`, `front_three_quarter`, `rear_three_quarter`, `interior_dashboard`, `front_seats`, `rear_seats`, `infotainment`, `boot_space`) with fullscreen lightbox, attribution, verification badges, 6 detail tabs, and honest `"Image unavailable"` states.
+    - Built **persistent browser registry** (`src/services/registryService.ts` + `useRegistryVersion.ts`, LocalStorage `driveiq_registry_v2`) powering live-reactive `AdminPage` (session unlock gate, 9-section Add/Edit Vehicle form, Manufacturers CRUD, JSON Import/Export, audit log), `AdminImagePage` (persistent 10-angle Gallery Studio), and `DatabaseHealthPage` (`23` brands, `65` models, `191` variants, `65/65` routes validated).
+    - Added discovery spotlights on `HomePage`, `Explore` dropdown & drawer links in `Navbar`, `Footer` links, and SEO metadata in `useRouteSEO.ts`.
+
 ## Suggested Next Steps
 
-- Upgrade `AdminPage`, `AdminImagePage`, and `DatabaseHealthPage` further with inline editing filters.
-- Extract shared hooks/constants out of `src/context/AppContext.tsx` to resolve the remaining `only-export-components` Fast Refresh lint warning.
-- Add automated unit tests (e.g., Vitest) for `calculators.ts`, `recommendationEngine.ts`, and `variantMatcher.ts`.
+- Connect `registryService` to a real backend database (e.g., Postgres/Supabase/Firestore) with role-based admin authentication for multi-user persistence.
+- Populate verified real-world multi-angle interior/rear/boot photographs via `/admin/vehicle-images` as official press assets become available.
+- Extract shared hooks/constants out of `src/context/AppContext.tsx` and `src/components/ui/VehicleGallery.tsx` to resolve Fast Refresh lint warnings.
+- Add automated unit tests (e.g., Vitest) for `calculators.ts`, `recommendationEngine.ts`, `variantMatcher.ts`, and `registryService.ts`.
